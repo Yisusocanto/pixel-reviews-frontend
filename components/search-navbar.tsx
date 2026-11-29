@@ -1,5 +1,6 @@
 "use client"
 
+import { useLocale } from "@/components/providers/locale-provider"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Input } from "@/components/ui/input"
 import { Skeleton, SkeletonGroup } from "@/components/ui/skeleton"
@@ -66,11 +67,23 @@ function SectionMessage({ children }: { children: React.ReactNode }) {
   )
 }
 
-function SearchNavbar() {
+interface SearchNavbarProps {
+  autoFocus?: boolean
+  onCloseMobile?: () => void
+  className?: string
+}
+
+function SearchNavbar({
+  autoFocus = false,
+  onCloseMobile,
+  className,
+}: SearchNavbarProps) {
   const router = useRouter()
+  const { locale } = useLocale()
   const [isOpen, setIsOpen] = useState(false)
   const [title, setTitle] = useState("")
   const [debouncedTitle] = useDebounce(title, 350)
+  const inputRef = useRef<HTMLInputElement>(null)
 
   const trimmedQuery = debouncedTitle.trim()
   const hasInput = title.trim().length > 0
@@ -100,6 +113,12 @@ function SearchNavbar() {
   const ref = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
+    if (autoFocus) {
+      inputRef.current?.focus()
+    }
+  }, [autoFocus])
+
+  useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
       if (ref.current && !ref.current.contains(e.target as Node)) {
         setIsOpen(false)
@@ -110,18 +129,30 @@ function SearchNavbar() {
     return () => document.removeEventListener("mousedown", handleClickOutside)
   }, [])
 
-  const handleClear = () => {
-    setTitle("")
+  const handleCloseResult = () => {
     setIsOpen(false)
+    onCloseMobile?.()
+  }
+
+  const handleClear = () => {
+    if (title) {
+      setTitle("")
+      setIsOpen(false)
+      inputRef.current?.focus()
+      return
+    }
+    onCloseMobile?.()
   }
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Escape") {
       setIsOpen(false)
       e.currentTarget.blur()
+      onCloseMobile?.()
     } else if (e.key === "Enter" && title.trim()) {
       setIsOpen(false)
       e.currentTarget.blur()
+      onCloseMobile?.()
       router.push(`/search?q=${encodeURIComponent(title.trim())}`)
     }
   }
@@ -131,12 +162,20 @@ function SearchNavbar() {
   const usersViewAllHref = `${viewAllHref}&type=users`
 
   return (
-    <div className="relative w-full max-w-md flex-1" ref={ref}>
+    <div
+      className={cn("relative w-full max-w-md flex-1", className)}
+      ref={ref}
+    >
       <div className="group relative flex items-center">
         <Search className="pointer-events-none absolute left-3 size-4 text-muted-foreground transition-colors group-focus-within:text-primary" />
         <Input
+          ref={inputRef}
           value={title}
-          placeholder="Search games or users..."
+          placeholder={
+            locale === "es"
+              ? "Buscar juegos o usuarios..."
+              : "Search games or users..."
+          }
           type="text"
           onChange={(e) => {
             setTitle(e.target.value)
@@ -150,7 +189,7 @@ function SearchNavbar() {
           {hasInput && showSpinner && (
             <Spinner className="size-3.5 text-primary" />
           )}
-          {title && (
+          {(title || onCloseMobile) && (
             <button
               type="button"
               onClick={handleClear}
@@ -164,7 +203,7 @@ function SearchNavbar() {
       </div>
 
       {isOpen && hasInput && (
-        <div className="absolute top-full right-0 left-0 z-50 mt-2 overflow-hidden rounded-xl border border-border/80 bg-popover/95 text-popover-foreground shadow-2xl ring-1 ring-black/20 backdrop-blur-md">
+        <div className="absolute top-full right-0 left-0 z-50 mt-2 max-h-[70dvh] overflow-y-auto rounded-xl border border-border/80 bg-popover/95 text-popover-foreground shadow-2xl ring-1 ring-black/20 backdrop-blur-md">
           <div>
             <SectionHeader label="Games" total={totalGames} />
             {showGamesLoading && games.length === 0 ? (
@@ -188,7 +227,7 @@ function SearchNavbar() {
                     <Link
                       key={game.slug}
                       href={`/games/${game.slug}`}
-                      onClick={() => setIsOpen(false)}
+                      onClick={handleCloseResult}
                       className="group flex items-center justify-between gap-3 rounded-lg p-2 transition-colors hover:bg-accent/80"
                     >
                       <div className="flex min-w-0 flex-1 items-center gap-3">
