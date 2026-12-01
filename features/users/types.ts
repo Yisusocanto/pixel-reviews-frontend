@@ -40,3 +40,17 @@ export interface UserStats {
   totalLikes: number
   avgRating: number
 }
+
+export interface SimpleUserWithFollow {
+  id: string
+  username: string
+  profilePhotoUrl?: string | null
+  followsYou: boolean
+  following: boolean
+}
+
+export interface UserCursorPagination {
+  users: SimpleUserWithFollow[]
+  nextCursor?: string | null
+  hasMore: boolean
+}

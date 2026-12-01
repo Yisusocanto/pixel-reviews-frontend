@@ -12,6 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import StarRating from "@/components/ui/star-rating"
+import FollowButton from "@/features/follows/components/follow-button"
 import LikeButton from "@/features/likes/components/like-button"
 import ReportButton from "@/features/reports/components/report-button"
 import ReviewDetailDialog from "@/features/reviews/components/review-detail-dialog"
@@ -63,6 +64,11 @@ function GameReviewCard({ review, ownReview = false }: Props) {
               @{review.user?.username}
             </Link>
             {ownReview && <Badge className="w-fit text-xs">Your review</Badge>}
+            {!ownReview && review.user?.followsYou && (
+              <Badge variant="outline" size="xs">
+                Follows you
+              </Badge>
+            )}
           </div>
           <time
             dateTime={
@@ -75,6 +81,13 @@ function GameReviewCard({ review, ownReview = false }: Props) {
             {dayjs(review.createdAt).format("DD/MM/YYYY")}
           </time>
         </div>
+        {!ownReview && review.user?.username && (
+          <FollowButton
+            targetUsername={review.user.username}
+            isFollowing={Boolean(review.user.following)}
+            size="xs"
+          />
+        )}
         {ownReview && (
           <div>
             <DropdownMenu>

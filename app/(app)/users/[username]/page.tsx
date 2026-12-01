@@ -1,8 +1,12 @@
 import { auth } from "@/auth"
 import ShareDialog from "@/components/share/share-dialog"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Badge } from "@/components/ui/badge-2"
 import { Button } from "@/components/ui/button"
 import RatingDistributionCard from "@/components/ui/rating-distribution-card"
+import { getFollowSummaryAction } from "@/features/follows/actions"
+import ProfileFollowButton from "@/features/follows/components/profile-follow-button"
+import { FollowSummary } from "@/features/follows/types"
 import { Game } from "@/features/games/types"
 import { ReviewPagination } from "@/features/reviews/types"
 import {
@@ -12,6 +16,7 @@ import {
   getUserStatsAction,
 } from "@/features/users/actions"
 import FavGamesSection from "@/features/users/components/fav-games-section"
+import FollowsSection from "@/features/users/components/follows-section"
 import ProfilePhotoDialog from "@/features/users/components/profile-photo-dialog"
 import UpdateUserDialog from "@/features/users/components/update-user-dialog"
 import UserReviewSection from "@/features/users/components/users-reviews-section"
@@ -31,16 +36,18 @@ const getCachedUserData = cache(
     userStats?: UserStats
     initialReviews?: ReviewPagination
     initialFavGames?: Game[]
+    followSummary?: FollowSummary
   }> => {
-    const [user, userStats, initialReviews, initialFavGames] =
+    const [user, userStats, initialReviews, initialFavGames, followSummary] =
       await Promise.all([
         getUserAction(username),
         getUserStatsAction(username).catch(() => undefined),
         getUserReviewsAction(username, 1, 10).catch(() => undefined),
         getUserFavGamesAction(username).catch(() => undefined),
+        getFollowSummaryAction(username).catch(() => undefined),
       ])
 
-    return { user, userStats, initialReviews, initialFavGames }
+    return { user, userStats, initialReviews, initialFavGames, followSummary }
   }
 )
 
@@ -118,9 +125,10 @@ async function UserPage({ params }: { params: Promise<{ username: string }> }) {
   let userStats: UserStats | undefined = undefined
   let initialReviews: ReviewPagination | undefined = undefined
   let initialFavGames: Game[] | undefined = undefined
+  let followSummary: FollowSummary | undefined = undefined
 
   try {
-    ;({ user, userStats, initialReviews, initialFavGames } =
+    ;({ user, userStats, initialReviews, initialFavGames, followSummary } =
       await getCachedUserData(username))
   } catch {
     notFound()
@@ -154,14 +162,21 @@ async function UserPage({ params }: { params: Promise<{ username: string }> }) {
                 </Avatar>
                 {ownProfile && (
                   <div className="absolute right-0 bottom-0 z-10 translate-x-1 translate-y-1">
-                    <ProfilePhotoDialog initialImageUrl={user?.profilePhotoUrl} />
+                    <ProfilePhotoDialog
+                      initialImageUrl={user?.profilePhotoUrl}
+                    />
                   </div>
                 )}
               </div>
               <div className="min-w-0">
-                <span className="inline-block font-mono text-[11px] font-semibold tracking-[0.22em] text-primary uppercase">
-                  Player Profile
-                </span>
+                <div className="flex items-center gap-2">
+                  <span className="inline-block font-mono text-[11px] font-semibold tracking-[0.22em] text-primary uppercase">
+                    Player Profile
+                  </span>
+                  {followSummary?.followsYou && (
+                    <Badge variant={"outline"}>Follows you</Badge>
+                  )}
+                </div>
                 <h1 className="mt-1 truncate font-heading text-2xl font-black tracking-tight sm:text-3xl md:text-4xl">
                   @{user?.username}
                 </h1>
@@ -181,6 +196,12 @@ async function UserPage({ params }: { params: Promise<{ username: string }> }) {
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+              {!ownProfile && (
+                <ProfileFollowButton
+                  username={user.username}
+                  initialFollowSummary={followSummary}
+                />
+              )}
               <ShareDialog
                 target={{
                   kind: "profile",
@@ -228,6 +249,11 @@ async function UserPage({ params }: { params: Promise<{ username: string }> }) {
                 {userStats?.totalLikes ?? 0}
               </p>
             </div>
+
+            <FollowsSection
+              username={user.username}
+              initialFollowSummary={followSummary}
+            />
           </div>
         </div>
       </header>
