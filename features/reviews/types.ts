@@ -13,6 +13,11 @@ export interface ModerationInfo {
   canAppeal: boolean
 }
 
+export interface ReviewAuthor extends User {
+  followsYou?: boolean
+  following?: boolean
+}
+
 export interface Review {
   id: string
   gameId: string
@@ -28,7 +33,7 @@ export interface Review {
   moderation?: ModerationInfo | null
 
   game?: Game
-  user?: User
+  user?: ReviewAuthor
 }
 
 export interface ReviewPagination {

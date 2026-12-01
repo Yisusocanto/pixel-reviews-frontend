@@ -1,8 +1,10 @@
 import ExpandableText from "@/components/expandable-text"
 import ShareDialog from "@/components/share/share-dialog"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Badge } from "@/components/ui/badge-2"
 import { Button } from "@/components/ui/button"
 import StarRating from "@/components/ui/star-rating"
+import FollowButton from "@/features/follows/components/follow-button"
 import LikeButton from "@/features/likes/components/like-button"
 import ReportButton from "@/features/reports/components/report-button"
 import { Review } from "@/features/reviews/types"
@@ -34,9 +36,9 @@ function ReviewCard({
         commentsSelected && "border-primary/60 bg-card ring-1 ring-primary/20"
       )}
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3.5 text-xs text-muted-foreground">
-        <div className="flex flex-wrap items-center gap-2">
-          <Avatar className="size-6 sm:size-7">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/60 pb-3.5 text-xs text-muted-foreground">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <Avatar className="size-8 shrink-0 sm:size-9">
             <AvatarImage
               src={review.user?.profilePhotoUrl}
               alt={
@@ -49,24 +51,42 @@ function ReviewCard({
               <span>{review.user?.username?.slice(0, 2) ?? "U"}</span>
             </AvatarFallback>
           </Avatar>
-          <Link
-            href={`/users/${review.user?.username}`}
-            className="font-mono text-xs font-semibold text-foreground transition-colors hover:text-primary sm:text-sm"
-          >
-            @{review.user?.username}
-          </Link>
-          <span className="text-muted-foreground/80">reviewed</span>
+          <div className="flex min-w-0 flex-col">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <Link
+                href={`/users/${review.user?.username}`}
+                className="truncate font-mono text-xs font-semibold text-foreground transition-colors hover:text-primary sm:text-sm"
+              >
+                @{review.user?.username}
+              </Link>
+              <span className="text-muted-foreground/80">reviewed</span>
+            </div>
+            <time
+              dateTime={
+                dayjs(review.createdAt).isValid()
+                  ? dayjs(review.createdAt).toISOString()
+                  : undefined
+              }
+              className="font-mono text-[11px] tracking-wider text-muted-foreground"
+            >
+              {dayjs(review.createdAt).format("DD/MM/YYYY")}
+            </time>
+          </div>
         </div>
-        <time
-          dateTime={
-            dayjs(review.createdAt).isValid()
-              ? dayjs(review.createdAt).toISOString()
-              : undefined
-          }
-          className="font-mono text-[11px] tracking-wider text-muted-foreground"
-        >
-          {dayjs(review.createdAt).format("DD/MM/YYYY")}
-        </time>
+        <div className="flex shrink-0 items-center gap-2">
+          {review.user?.followsYou && (
+            <Badge variant="outline" size="xs">
+              Follows you
+            </Badge>
+          )}
+          {review.user?.username && (
+            <FollowButton
+              targetUsername={review.user.username}
+              isFollowing={Boolean(review.user.following)}
+              size="xs"
+            />
+          )}
+        </div>
       </div>
       {review.game?.imageUrl && (
         <Link
