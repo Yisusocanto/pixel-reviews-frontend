@@ -7,6 +7,7 @@ import SearchNavbar from "@/components/search-navbar"
 import { Button } from "@/components/ui/button"
 import { PixelGamepadIcon } from "@/components/ui/pixel-gamepad-icon"
 import { SidebarTrigger } from "@/components/ui/sidebar"
+import NotificationsBell from "@/features/notifications/components/notifications-bell"
 import { buildLocalizedPath } from "@/lib/i18n/dictionaries"
 import { cn } from "@/lib/utils"
 import { ArrowLeft, Search } from "lucide-react"
@@ -88,6 +89,7 @@ function NavBar() {
           <Search className="size-4" />
         </Button>
         <LanguageSwitcher />
+        {session && <NotificationsBell />}
         {!session && (
           <>
             <Button

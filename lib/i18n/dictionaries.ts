@@ -22,6 +22,7 @@ export interface Dictionary {
     search: string
     charts: string
     profile: string
+    notifications: string
     moderation: string
     socialStudio: string
     settings: string
@@ -85,6 +86,7 @@ const en: Dictionary = {
     search: "Search",
     charts: "Charts",
     profile: "Profile",
+    notifications: "Notifications",
     moderation: "Moderation",
     socialStudio: "Social Studio",
     settings: "Settings",
@@ -150,6 +152,7 @@ const es: Dictionary = {
     search: "Explorar",
     charts: "Rankings",
     profile: "Perfil",
+    notifications: "Notificaciones",
     moderation: "Moderación",
     socialStudio: "Social Studio",
     settings: "Ajustes",
