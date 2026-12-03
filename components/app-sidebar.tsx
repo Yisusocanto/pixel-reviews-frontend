@@ -22,14 +22,17 @@ import {
   SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
+  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
   useSidebar,
 } from "@/components/ui/sidebar"
 import { PixelGamepadIcon } from "@/components/ui/pixel-gamepad-icon"
+import { useUnreadNotificationsCount } from "@/features/notifications/hooks"
 import { NavLink } from "@/types/link"
 import {
+  Bell,
   ChartArea,
   ChevronsUpDown,
   Home,
@@ -52,6 +55,8 @@ function AppSidebar() {
   const pathname = usePathname()
   const cleanPathname = stripLocalePrefix(pathname)
   const isAdmin = session?.user.role === "admin"
+  const { data: unreadData } = useUnreadNotificationsCount(Boolean(session?.user))
+  const unreadCount = unreadData?.unreadCount ?? 0
 
   const links: NavLink[] = [
     { label: dict.nav.feed, href: buildLocalizedPath("/feed", locale), icon: Home },
@@ -59,6 +64,11 @@ function AppSidebar() {
     { label: dict.nav.charts, href: buildLocalizedPath("/charts", locale), icon: ChartArea },
   ]
   const authLinks: NavLink[] = [
+    {
+      label: dict.nav.notifications,
+      href: buildLocalizedPath("/notifications", locale),
+      icon: Bell,
+    },
     {
       label: dict.nav.profile,
       href: buildLocalizedPath(`/users/${session?.user.username}`, locale),
@@ -153,7 +163,9 @@ function AppSidebar() {
             <SidebarGroupContent>
               <SidebarMenu className="gap-1">
                 {authLinks.map((link) => {
-                  const isActive = cleanPathname === stripLocalePrefix(link.href)
+                  const linkPath = stripLocalePrefix(link.href)
+                  const isActive = cleanPathname === linkPath
+                  const isNotificationsLink = linkPath === "/notifications"
                   return (
                     <SidebarMenuItem key={link.label}>
                       <SidebarMenuButton
@@ -173,6 +185,11 @@ function AppSidebar() {
                         />
                         <span className="text-sm">{link.label}</span>
                       </SidebarMenuButton>
+                      {isNotificationsLink && unreadCount > 0 && (
+                        <SidebarMenuBadge className="rounded-full bg-primary/15 px-1.5 font-mono text-[10px] font-semibold text-primary">
+                          {unreadCount > 99 ? "99+" : unreadCount}
+                        </SidebarMenuBadge>
+                      )}
                     </SidebarMenuItem>
                   )
                 })}
