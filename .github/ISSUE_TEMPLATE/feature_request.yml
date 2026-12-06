@@ -1,0 +1,25 @@
+name: Feature Request
+description: Propose a new UI feature, UX improvement, or page for Pixel Reviews Frontend
+title: "feat: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: story
+    attributes:
+      label: User Story / Motivation
+      description: Who is this for and what problem does it solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed UI / UX Behavior
+      description: Describe the expected interaction, routes, states (loading, empty, error), or wireframes.
+    validations:
+      required: true
+  - type: checkboxes
+    id: contribution
+    attributes:
+      label: Contribution
+      options:
+        - label: I would like to work on implementing this feature
