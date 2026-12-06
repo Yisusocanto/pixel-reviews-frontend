@@ -1,6 +1,7 @@
 # Pixel Reviews Frontend
 
 [![CI](https://github.com/Yisusocanto/pixel-reviews-frontend/actions/workflows/ci.yml/badge.svg)](https://github.com/Yisusocanto/pixel-reviews-frontend/actions/workflows/ci.yml)
+[![Live App](https://img.shields.io/badge/Live-pixelreviews.app-7c3aed.svg)](https://www.pixelreviews.app)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Next.js](https://img.shields.io/badge/Next.js-16.3-black.svg)](https://nextjs.org/)
 [![React](https://img.shields.io/badge/React-19.2-149ECA.svg)](https://react.dev/)
@@ -10,7 +11,21 @@ Web client for **Pixel Reviews**, an open-source social platform for discovering
 
 > **Version Notice (v2):** This repository is the second version of the Pixel Reviews web application, re-engineered from the ground up with Next.js App Router, Feature-Sliced architecture, strict TypeScript typing, and automated CI testing. The initial version of the project is now deprecated and remains available for reference at [Pixel Reviews v1 (Deprecated)](https://github.com/Yisusocanto/pixel_reviews).
 >
-> **Companion Repository:** The FastAPI backend service that powers this application is maintained at [pixel-reviews-api](https://github.com/Yisusocanto/pixel-reviews-api).
+> **Companion Repositories:**
+> - Backend API (FastAPI): [pixel-reviews-api](https://github.com/Yisusocanto/pixel-reviews-api)
+> - Content Moderation Worker (Go): [pixel-reviews-moderator](https://github.com/Yisusocanto/pixel-reviews-moderator)
+
+---
+
+## Live Demo & Screenshots
+
+Try the live application at **[pixelreviews.app](https://www.pixelreviews.app)**.
+
+![Pixel Reviews Landing Page](./docs/screenshots/landing.png)
+
+| Community Reviews Feed | Game Detail, Ratings & Reviews |
+| :---: | :---: |
+| ![Community Reviews Feed](./docs/screenshots/feed.png) | ![Game Detail Page](./docs/screenshots/game-detail.png) |
 
 ---
 
@@ -146,26 +161,11 @@ pnpm build
 
 ## Contributing
 
-Contributions, bug reports, and feature requests are welcome. Please follow the project workflow when submitting changes:
+Contributions, bug reports, and feature requests are welcome!
 
-1. **Fork and clone** the repository.
-2. **Create a branch** from `main` using semantic naming:
-   - `feat/<short-description>` for new features
-   - `fix/<short-description>` for bug fixes
-   - `perf/<short-description>` for performance improvements
-   - `refactor/<short-description>` for internal refactoring
-   - `test/<short-description>` for adding or updating tests
-   - `style/<short-description>` for UI/formatting adjustments
-   - `chore/<short-description>` or `docs/<short-description>` for maintenance and documentation
-3. **Add or update tests** in `tests/` when introducing new utilities, schemas, or client logic.
-4. **Verify all checks locally** before committing:
-   ```bash
-   pnpm typecheck
-   pnpm lint
-   pnpm test
-   ```
-5. **Commit your changes** using [Conventional Commits](https://www.conventionalcommits.org/) (e.g., `feat(games): add platform filter to search results`).
-6. **Open a Pull Request** against `main`. The GitHub Actions CI pipeline (`Typecheck, Lint, Test & Build`) must pass before merging.
+- Read [`CONTRIBUTING.md`](./CONTRIBUTING.md) for minimal local setup, architecture conventions, and pull request requirements.
+- Review our [`CODE_OF_CONDUCT.md`](./CODE_OF_CONDUCT.md) before participating.
+- Browse open [`good first issue`](https://github.com/Yisusocanto/pixel-reviews-frontend/labels/good%20first%20issue) and [`help wanted`](https://github.com/Yisusocanto/pixel-reviews-frontend/labels/help%20wanted) issues.
 
 ---
 

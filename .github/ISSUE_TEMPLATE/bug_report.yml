@@ -1,0 +1,48 @@
+name: Bug Report
+description: Report a UI, routing, or client bug in Pixel Reviews Frontend
+title: "fix: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug! Please check existing issues before creating a new one.
+  - type: input
+    id: route
+    attributes:
+      label: Route / URL
+      description: Which page or route did this happen on?
+      placeholder: e.g. /feed, /games/elden-ring, /es/search
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to Reproduce
+      description: Clear steps to reproduce the behavior.
+      placeholder: |
+        1. Go to ...
+        2. Click on ...
+        3. Observe ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected_vs_actual
+    attributes:
+      label: Expected vs. Actual Behavior
+      description: What did you expect to see, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: browser_viewport
+    attributes:
+      label: Browser & Viewport
+      placeholder: |
+        - Browser: Chrome / Firefox / Safari
+        - Device / Viewport: Desktop 1440px / Mobile 375px
+        - Locale: EN / ES
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots or Console Errors
+      description: Paste screenshots or browser console errors if applicable.
