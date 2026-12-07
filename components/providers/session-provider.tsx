@@ -25,7 +25,7 @@ function SessionWatcher({ children }: { children: React.ReactNode }) {
 
 export function SessionProvider({ children }: SessionProviderProps) {
   return (
-    <NextAuthSessionProvider>
+    <NextAuthSessionProvider refetchOnWindowFocus={false}>
       <SessionWatcher>{children}</SessionWatcher>
     </NextAuthSessionProvider>
   )

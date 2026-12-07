@@ -31,6 +31,7 @@ import {
 } from "@/lib/i18n/dictionaries"
 import { getServerLocale } from "@/lib/i18n/server"
 import { getIgdbImageUrl } from "@/lib/igdb-image"
+import { getOgSafeImageUrl } from "@/lib/og-image-utils"
 import dayjs from "dayjs"
 import {
   BookOpen,
@@ -124,6 +125,13 @@ export async function generateMetadata({
     )
 
     const alternates = buildLanguageAlternates(`/games/${game.slug}`, locale)
+    const ogImageUrl =
+      getOgSafeImageUrl(
+        game.backgroundImage || game.screenshots?.[0] || game.imageUrl,
+        "t_720p"
+      ) ??
+      getOgSafeImageUrl(game.imageUrl, "t_cover_big_2x") ??
+      "/opengraph-image"
 
     return {
       title: pageTitle,
@@ -135,11 +143,18 @@ export async function generateMetadata({
         title: `${pageTitle} | Pixel Reviews`,
         description,
         url: alternates.canonical,
+        images: [
+          {
+            url: ogImageUrl,
+            alt: `${game.title} on Pixel Reviews`,
+          },
+        ],
       },
       twitter: {
         card: "summary_large_image",
         title: `${pageTitle} | Pixel Reviews`,
         description,
+        images: [ogImageUrl],
       },
     }
   } catch {

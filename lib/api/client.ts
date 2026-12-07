@@ -37,6 +37,7 @@ export interface ApiClientOptions<TBody = unknown> extends Omit<
    * Plain objects and arrays will be automatically serialized to JSON.
    */
   body?: BodyInit | TBody | null
+  skipAuth?: boolean
 }
 
 export type MethodOptions<TBody = unknown> = Omit<
@@ -96,9 +97,15 @@ export async function apiClient<TResponse, TBody = unknown>(
   endpoint: string,
   options: ApiClientOptions<TBody> = {}
 ): Promise<TResponse> {
-  const { params, body, headers: customHeaders, ...restOptions } = options
+  const {
+    params,
+    body,
+    headers: customHeaders,
+    skipAuth = false,
+    ...restOptions
+  } = options
 
-  const session = await auth()
+  const session = skipAuth ? null : await auth()
   const headers = new Headers(customHeaders)
 
   let formattedBody: BodyInit | undefined = undefined
