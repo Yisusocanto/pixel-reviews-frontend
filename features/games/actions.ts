@@ -16,6 +16,8 @@ export async function getGameAction(
 ): Promise<Game> {
   const res = await apiClient<Game>(`/games/${slug}`, {
     params: { lang },
+    skipAuth: true,
+    next: { revalidate: 3600 },
   })
   return res
 }
@@ -26,6 +28,8 @@ export async function getAllGamesAction(
 ): Promise<GamePagination> {
   const res = await apiClient.get<GamePagination>("/games", {
     params: { page, limit },
+    skipAuth: true,
+    next: { revalidate: 3600 },
   })
   return res
 }
@@ -45,7 +49,10 @@ export async function getGameReviewsAction(
 }
 
 export async function getGameStatsAction(gameSlug: string) {
-  const res = await apiClient.get<GameStats>(`/games/${gameSlug}/stats`)
+  const res = await apiClient.get<GameStats>(`/games/${gameSlug}/stats`, {
+    skipAuth: true,
+    next: { revalidate: 300 },
+  })
   return res
 }
 
@@ -60,6 +67,8 @@ export async function searchGamesAction(
       page,
       limit,
     },
+    skipAuth: true,
+    next: { revalidate: 300 },
   })
   return res
 }

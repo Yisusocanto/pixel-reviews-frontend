@@ -4,7 +4,10 @@ import { Genre, GenreGamesPagination } from "@/features/genres/types"
 import { apiClient } from "@/lib/api/client"
 
 export async function getGenresAction(): Promise<Genre[]> {
-  return apiClient.get<Genre[]>("/genres")
+  return apiClient.get<Genre[]>("/genres", {
+    skipAuth: true,
+    next: { revalidate: 86400 },
+  })
 }
 
 export async function getGenreGamesAction(
@@ -14,5 +17,7 @@ export async function getGenreGamesAction(
 ): Promise<GenreGamesPagination> {
   return apiClient.get<GenreGamesPagination>(`/genres/${slug}/games`, {
     params: { page, limit },
+    skipAuth: true,
+    next: { revalidate: 3600 },
   })
 }

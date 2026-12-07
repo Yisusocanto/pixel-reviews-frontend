@@ -7,7 +7,7 @@ import { getReviewByIdAction } from "@/features/reviews/actions"
 import ReviewDetailDialog from "@/features/reviews/components/review-detail-dialog"
 import { Review } from "@/features/reviews/types"
 import { getIgdbImageUrl } from "@/lib/igdb-image"
-import { truncateText } from "@/lib/og-image-utils"
+import { getOgSafeImageUrl, truncateText } from "@/lib/og-image-utils"
 import dayjs from "dayjs"
 import { ArrowRight, Share2 } from "lucide-react"
 import type { Metadata } from "next"
@@ -40,6 +40,13 @@ export async function generateMetadata({
     const description = review.content?.trim()
       ? truncateText(review.content, 158)
       : `See @${username}'s ${review.score}/5 star rating for ${gameTitle} on Pixel Reviews.`
+    const ogImageUrl =
+      getOgSafeImageUrl(
+        review.game?.backgroundImage || review.game?.imageUrl,
+        "t_720p"
+      ) ??
+      getOgSafeImageUrl(review.game?.imageUrl, "t_cover_big_2x") ??
+      "/opengraph-image"
 
     return {
       title: pageTitle,
@@ -52,11 +59,18 @@ export async function generateMetadata({
         title: `${pageTitle} | Pixel Reviews`,
         description,
         url: `/reviews/${review.id}`,
+        images: [
+          {
+            url: ogImageUrl,
+            alt: `${gameTitle} review on Pixel Reviews`,
+          },
+        ],
       },
       twitter: {
         card: "summary_large_image",
         title: `${pageTitle} | Pixel Reviews`,
         description,
+        images: [ogImageUrl],
       },
     }
   } catch {

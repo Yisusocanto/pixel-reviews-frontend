@@ -83,4 +83,32 @@ describe("apiClient", () => {
     const result = await apiClient.delete("/reviews/123")
     expect(result).toBeNull()
   })
+
+  it("skips auth lookup and Authorization header when skipAuth is true", async () => {
+    mockedAuth.mockClear()
+    mockedAuth.mockResolvedValue({
+      accessToken: "jwt-token-123",
+    } as never)
+
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify([]), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      })
+    )
+    vi.stubGlobal("fetch", fetchMock)
+
+    await apiClient.get<unknown[]>("/genres", {
+      skipAuth: true,
+      next: { revalidate: 3600 },
+    })
+
+    expect(mockedAuth).not.toHaveBeenCalled()
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+
+    const [, options] = fetchMock.mock.calls[0] as [string, RequestInit]
+    const headers = new Headers(options.headers)
+    expect(headers.has("Authorization")).toBe(false)
+    expect("skipAuth" in options).toBe(false)
+  })
 })

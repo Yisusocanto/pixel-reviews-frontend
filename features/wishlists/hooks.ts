@@ -9,15 +9,19 @@ import {
   WishlistPagination,
 } from "@/features/wishlists/types"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useSession } from "next-auth/react"
 
 export const useUserGameWishlist = (
   gameId: string,
   initialData?: InUserWishlist
 ) => {
+  const { status } = useSession()
+
   return useQuery({
     queryKey: ["userGameWishlist", gameId],
     queryFn: () => getUserGameWishlistAction(gameId),
     initialData,
+    enabled: Boolean(gameId) && status === "authenticated",
     staleTime: 1000 * 60 * 5,
   })
 }

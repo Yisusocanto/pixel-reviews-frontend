@@ -6,7 +6,18 @@ import {
   parseLocale,
   stripLocalePrefix,
 } from "@/lib/i18n/dictionaries"
-import { NextResponse } from "next/server"
+import { NextRequest, NextResponse } from "next/server"
+
+const SESSION_COOKIE_NAMES = [
+  "authjs.session-token",
+  "__Secure-authjs.session-token",
+  "next-auth.session-token",
+  "__Secure-next-auth.session-token",
+]
+
+function hasSessionCookie(req: NextRequest): boolean {
+  return SESSION_COOKIE_NAMES.some((name) => Boolean(req.cookies.get(name)?.value))
+}
 
 function detectPreferredLocale(
   pathname: string,
@@ -28,7 +39,7 @@ function detectPreferredLocale(
   return "en"
 }
 
-export const proxy = auth((req) => {
+export async function proxy(req: NextRequest) {
   const { nextUrl } = req
   const { pathname } = nextUrl
 
@@ -50,9 +61,12 @@ export const proxy = auth((req) => {
     return NextResponse.redirect(redirectUrl)
   }
 
-  if (cleanPath === "/" && req.auth) {
-    const feedPath = hasEsPrefix ? "/es/feed" : "/feed"
-    return NextResponse.redirect(new URL(feedPath, nextUrl))
+  if (cleanPath === "/" && hasSessionCookie(req)) {
+    const session = await auth()
+    if (session) {
+      const feedPath = hasEsPrefix ? "/es/feed" : "/feed"
+      return NextResponse.redirect(new URL(feedPath, nextUrl))
+    }
   }
 
   if (isAuthRoute) {
@@ -82,12 +96,12 @@ export const proxy = auth((req) => {
   return NextResponse.next({
     request: { headers: requestHeaders },
   })
-})
+}
 
 export default proxy
 
 export const config = {
   matcher: [
-    "/((?!api|_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt|site.webmanifest|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+    "/((?!api|_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt|site.webmanifest|opengraph-image|twitter-image|apple-icon|icon|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
   ],
 }

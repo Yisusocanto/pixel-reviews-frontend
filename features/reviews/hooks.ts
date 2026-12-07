@@ -22,6 +22,7 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query"
+import { useSession } from "next-auth/react"
 
 export const useReviews = (initialPage?: ReviewPagination) => {
   return useInfiniteQuery({
@@ -48,11 +49,13 @@ export const useUserGameReview = (
   gameId: string,
   initialData?: Review | null
 ) => {
+  const { status } = useSession()
+
   return useQuery({
     queryKey: ["userReview", gameId],
     queryFn: () => getUserGameReviewAction(gameId),
     initialData: initialData ?? undefined,
-    enabled: !!gameId,
+    enabled: Boolean(gameId) && status === "authenticated",
   })
 }
 
