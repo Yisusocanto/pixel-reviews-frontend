@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import StarRating from "@/components/ui/star-rating"
 import FollowButton from "@/features/follows/components/follow-button"
 import LikeButton from "@/features/likes/components/like-button"
+import LikedBy from "@/features/likes/components/liked-by"
 import ReportButton from "@/features/reports/components/report-button"
 import { Review } from "@/features/reviews/types"
 import { getIgdbImageUrl } from "@/lib/igdb-image"
@@ -170,6 +171,14 @@ function ReviewCard({
               authorId={review.userId}
             />
           </div>
+          {(review.likesCount ?? 0) > 0 && (
+            <LikedBy
+              reviewId={review.id}
+              likesCount={review.likesCount ?? 0}
+              previewLikers={review.previewLikers}
+              likedByUser={Boolean(review.likedByUser)}
+            />
+          )}
         </div>
 
         <Link

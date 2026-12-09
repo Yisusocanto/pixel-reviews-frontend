@@ -116,6 +116,7 @@ export const useToggleFollow = () => {
           : Promise.resolve(),
         qc.cancelQueries({ queryKey: followKeys.followersRoot }),
         qc.cancelQueries({ queryKey: followKeys.followingRoot }),
+        qc.cancelQueries({ queryKey: ["reviewLikers"] }),
         qc.cancelQueries({ queryKey: ["reviews"] }),
         qc.cancelQueries({ queryKey: ["gameReviews"] }),
         qc.cancelQueries({ queryKey: ["userReviews"] }),
@@ -136,6 +137,11 @@ export const useToggleFollow = () => {
         InfiniteData<UserCursorPagination>
       >({
         queryKey: followKeys.followingRoot,
+      })
+      const previousReviewLikers = qc.getQueriesData<
+        InfiniteData<UserCursorPagination>
+      >({
+        queryKey: ["reviewLikers"],
       })
       const previousReviews = qc.getQueriesData<InfiniteData<ReviewPagination>>(
         {
@@ -230,6 +236,10 @@ export const useToggleFollow = () => {
         { queryKey: followKeys.followingRoot },
         updateUserCursorList
       )
+      qc.setQueriesData<InfiniteData<UserCursorPagination>>(
+        { queryKey: ["reviewLikers"] },
+        updateUserCursorList
+      )
       qc.setQueriesData<InfiniteData<ReviewPagination>>(
         { queryKey: ["reviews"] },
         updateReviewInfiniteList
@@ -248,6 +258,7 @@ export const useToggleFollow = () => {
         previousCurrentSummary,
         previousFollowers,
         previousFollowing,
+        previousReviewLikers,
         previousReviews,
         previousGameReviews,
         previousUserReviews,
@@ -272,6 +283,9 @@ export const useToggleFollow = () => {
       context?.previousFollowing.forEach(([queryKey, data]) => {
         qc.setQueryData(queryKey, data)
       })
+      context?.previousReviewLikers.forEach(([queryKey, data]) => {
+        qc.setQueryData(queryKey, data)
+      })
       context?.previousReviews.forEach(([queryKey, data]) => {
         qc.setQueryData(queryKey, data)
       })
@@ -293,6 +307,7 @@ export const useToggleFollow = () => {
       }
       qc.invalidateQueries({ queryKey: followKeys.followersRoot })
       qc.invalidateQueries({ queryKey: followKeys.followingRoot })
+      qc.invalidateQueries({ queryKey: ["reviewLikers"] })
       qc.invalidateQueries({ queryKey: ["reviews"] })
       qc.invalidateQueries({ queryKey: ["gameReviews"] })
       qc.invalidateQueries({ queryKey: ["userReviews"] })

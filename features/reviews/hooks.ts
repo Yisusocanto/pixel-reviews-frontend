@@ -272,6 +272,7 @@ export const useLikeToggle = () => {
       qc.invalidateQueries({ queryKey: ["userReviews"] })
       qc.invalidateQueries({ queryKey: ["reviews"] })
       qc.invalidateQueries({ queryKey: ["userReview"] })
+      qc.invalidateQueries({ queryKey: ["reviewLikers"] })
     },
   })
 }

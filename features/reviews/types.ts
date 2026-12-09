@@ -2,10 +2,7 @@ import { Game } from "@/features/games/types"
 import { User } from "@/features/users/types"
 
 export type ModerationStatus =
-  | "pending"
-  | "approved"
-  | "needs_review"
-  | "rejected"
+  "pending" | "approved" | "needs_review" | "rejected"
 
 export interface ModerationInfo {
   status: ModerationStatus
@@ -29,6 +26,7 @@ export interface Review {
   score: number
   likesCount: number
   likedByUser: boolean
+  previewLikers?: User[]
   commentsCount: number
   moderation?: ModerationInfo | null
 
