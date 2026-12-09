@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import StarRating from "@/components/ui/star-rating"
 import LikeButton from "@/features/likes/components/like-button"
+import LikedBy from "@/features/likes/components/liked-by"
 import ReportButton from "@/features/reports/components/report-button"
 import ReviewDetailDialog from "@/features/reviews/components/review-detail-dialog"
 import ReviewDialog from "@/features/reviews/components/review-dialog"
@@ -162,6 +163,14 @@ function UserReviewCard({ review, className, ownReview = false }: Props) {
             </div>
           )}
         </div>
+        {(review.likesCount ?? 0) > 0 && (
+          <LikedBy
+            reviewId={review.id}
+            likesCount={review.likesCount ?? 0}
+            previewLikers={review.previewLikers}
+            likedByUser={Boolean(review.likedByUser)}
+          />
+        )}
       </div>
     </article>
   )
