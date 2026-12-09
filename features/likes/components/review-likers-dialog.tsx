@@ -62,8 +62,8 @@ export function ReviewLikersDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="gap-4 rounded-2xl border border-border bg-popover p-5 sm:max-w-md">
-        <DialogHeader>
+      <DialogContent className="flex max-h-[85dvh] flex-col gap-4 overflow-hidden rounded-2xl border border-border bg-popover p-4 sm:max-w-md sm:p-5">
+        <DialogHeader className="min-w-0 pr-8">
           <div className="flex items-center gap-2">
             <DialogTitle className="font-heading text-lg font-bold tracking-tight">
               Likes
@@ -77,30 +77,30 @@ export function ReviewLikersDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <ScrollArea className="h-90 pr-3">
+        <ScrollArea className="h-90 max-h-[60dvh] w-full min-w-0">
           {isLoading ? (
             <SkeletonGroup
               label="Loading likes"
-              className="flex flex-col gap-2.5 py-1"
+              className="flex w-full min-w-0 flex-col gap-2.5 py-1 pr-3"
             >
               {Array.from({ length: 5 }, (_, index) => (
                 <div
                   key={index}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-border/60 bg-card/50 p-3"
+                  className="flex w-full min-w-0 items-center justify-between gap-2 rounded-xl border border-border/60 bg-card/50 p-2.5 sm:gap-3 sm:p-3"
                 >
-                  <div className="flex items-center gap-3">
-                    <Skeleton className="size-10 rounded-full" />
-                    <div className="flex flex-col gap-1.5">
-                      <Skeleton className="h-4 w-28" />
-                      <Skeleton className="h-3 w-16" />
+                  <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
+                    <Skeleton className="size-9 shrink-0 rounded-full sm:size-10" />
+                    <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                      <Skeleton className="h-4 w-24 max-w-full sm:w-28" />
+                      <Skeleton className="h-3 w-16 max-w-full" />
                     </div>
                   </div>
-                  <Skeleton className="h-7 w-24 rounded-md" />
+                  <Skeleton className="h-7 w-20 shrink-0 rounded-md sm:w-24" />
                 </div>
               ))}
             </SkeletonGroup>
           ) : isError ? (
-            <div className="flex flex-col items-center justify-center gap-3 py-14 text-center">
+            <div className="flex flex-col items-center justify-center gap-3 py-14 pr-3 text-center">
               <p className="text-sm text-muted-foreground">
                 Could not load likes right now.
               </p>
@@ -114,7 +114,7 @@ export function ReviewLikersDialog({
               </Button>
             </div>
           ) : likers.length === 0 ? (
-            <div className="flex flex-col items-center justify-center gap-2 py-16 text-center">
+            <div className="flex flex-col items-center justify-center gap-2 py-16 pr-3 text-center">
               <div className="flex size-11 items-center justify-center rounded-full border border-border bg-card">
                 <Heart className="size-5 text-muted-foreground" />
               </div>
@@ -123,21 +123,21 @@ export function ReviewLikersDialog({
               </p>
             </div>
           ) : (
-            <div className="flex flex-col gap-2 py-1">
+            <div className="flex w-full min-w-0 flex-col gap-2 py-1 pr-3">
               {likers.map((user) => {
                 const isSelf = currentUsername === user.username
 
                 return (
                   <div
                     key={user.id}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-border/70 bg-card/60 px-3 py-2.5 transition-colors hover:border-border hover:bg-card"
+                    className="flex w-full min-w-0 items-center justify-between gap-2 overflow-hidden rounded-xl border border-border/70 bg-card/60 px-2.5 py-2.5 transition-colors hover:border-border hover:bg-card sm:gap-3 sm:px-3"
                   >
                     <Link
                       href={`/users/${user.username}`}
                       onClick={() => onOpenChange(false)}
-                      className="flex min-w-0 flex-1 items-center gap-3"
+                      className="flex min-w-0 flex-1 items-center gap-2.5 overflow-hidden sm:gap-3"
                     >
-                      <Avatar className="size-10 shrink-0">
+                      <Avatar className="size-9 shrink-0 sm:size-10">
                         <AvatarImage
                           src={user.profilePhotoUrl ?? undefined}
                           alt={`@${user.username}'s profile photo`}
@@ -148,12 +148,16 @@ export function ReviewLikersDialog({
                         </AvatarFallback>
                       </Avatar>
 
-                      <div className="min-w-0">
+                      <div className="min-w-0 flex-1">
                         <p className="truncate font-mono text-sm font-semibold text-foreground transition-colors hover:text-primary">
                           @{user.username}
                         </p>
                         {user.followsYou && !isSelf && (
-                          <Badge variant="outline" size="xs" className="mt-1">
+                          <Badge
+                            variant="outline"
+                            size="xs"
+                            className="mt-1 max-w-full truncate"
+                          >
                             Follows you
                           </Badge>
                         )}
@@ -164,7 +168,7 @@ export function ReviewLikersDialog({
                       targetUsername={user.username}
                       isFollowing={user.following}
                       size="sm"
-                      className="shrink-0"
+                      className="min-w-22 shrink-0 px-2 sm:min-w-26 sm:px-2.5"
                     />
                   </div>
                 )
