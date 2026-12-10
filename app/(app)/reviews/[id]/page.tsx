@@ -1,3 +1,4 @@
+import { auth } from "@/auth"
 import ShareDialog from "@/components/share/share-dialog"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
@@ -90,6 +91,8 @@ export default async function ReviewPermalinkPage({
   params: Promise<{ id: string }>
 }) {
   const { id } = await params
+  const session = await auth()
+  const currentUserUsername = session ? session.user.username : null
   let review: Review
 
   try {
@@ -106,7 +109,9 @@ export default async function ReviewPermalinkPage({
     "@context": "https://schema.org",
     "@type": "Review",
     name: review.title || `${game?.title ?? "Game"} review by @${username}`,
-    reviewBody: review.containsSpoilers ? undefined : review.content || undefined,
+    reviewBody: review.containsSpoilers
+      ? undefined
+      : review.content || undefined,
     datePublished: dayjs(review.createdAt).isValid()
       ? dayjs(review.createdAt).format("YYYY-MM-DD")
       : undefined,
@@ -196,11 +201,11 @@ export default async function ReviewPermalinkPage({
             />
           </div>
 
-          <div className="flex flex-col gap-6 rounded-2xl border border-border bg-card/95 p-6 shadow-2xl backdrop-blur-md sm:flex-row sm:p-8">
+          <div className="flex flex-col gap-6 rounded-2xl border border-border bg-card/95 p-6 shadow-2xl backdrop-blur-md sm:flex-row sm:items-start sm:p-8">
             {game?.imageUrl && (
               <Link
                 href={`/games/${game.slug}`}
-                className="group relative mx-auto aspect-2/3 w-36 shrink-0 overflow-hidden rounded-xl border border-border shadow-lg sm:mx-0 sm:w-44"
+                className="group relative mx-auto aspect-2/3 w-36 shrink-0 overflow-hidden rounded-xl border border-border shadow-lg sm:mx-0 sm:w-44 sm:self-start"
               >
                 <Image
                   src={getIgdbImageUrl(game.imageUrl, "t_cover_big")}
@@ -274,7 +279,7 @@ export default async function ReviewPermalinkPage({
             </div>
           </div>
 
-          {game && (
+          {game && currentUserUsername != username && (
             <div className="flex flex-col items-center justify-between gap-4 rounded-2xl border border-primary/30 bg-primary/8 p-6 text-center sm:flex-row sm:text-left">
               <div className="space-y-1">
                 <p className="font-mono text-xs font-semibold tracking-[0.2em] text-primary uppercase">

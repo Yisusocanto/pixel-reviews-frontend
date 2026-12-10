@@ -61,7 +61,7 @@ function UserReviewCard({ review, className, ownReview = false }: Props) {
 
       <Link
         href={`/games/${review.game?.slug}`}
-        className="group/cover hidden shrink-0 sm:block sm:w-32 md:w-36 lg:w-40"
+        className="group/cover hidden shrink-0 sm:block sm:w-32 sm:self-start md:w-36 lg:w-40"
       >
         <div className="relative aspect-2/3 w-full overflow-hidden rounded-lg border border-border/80 bg-muted/30 shadow-md transition-all duration-300 group-hover/cover:border-primary/60">
           {review.game?.imageUrl && (
