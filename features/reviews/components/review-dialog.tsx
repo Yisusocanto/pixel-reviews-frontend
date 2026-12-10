@@ -16,6 +16,8 @@ import {
 } from "@/components/ui/dialog"
 import {
   Field,
+  FieldContent,
+  FieldDescription,
   FieldError,
   FieldGroup,
   FieldLabel,
@@ -36,6 +38,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { Controller, useForm } from "react-hook-form"
 import z from "zod"
 import { Review } from "@/features/reviews/types"
+import { Checkbox } from "@/components/ui/checkbox"
 
 interface Props {
   game: Game
@@ -61,6 +64,7 @@ const schema = z
       .max(5, "The maximun score is 5"),
     title: optionalString(),
     content: optionalString(),
+    containsSpoilers: z.boolean(),
   })
   .refine(
     (data) => {
@@ -80,6 +84,7 @@ type ReviewFormValues = {
   score: number
   title?: string
   content?: string
+  containsSpoilers: boolean
 }
 
 function ReviewDialog({
@@ -106,8 +111,14 @@ function ReviewDialog({
       score: currentReview?.score ?? 0,
       title: currentReview?.title ?? "",
       content: currentReview?.content ?? "",
+      containsSpoilers: Boolean(currentReview?.containsSpoilers),
     }),
-    [currentReview?.score, currentReview?.title, currentReview?.content]
+    [
+      currentReview?.score,
+      currentReview?.title,
+      currentReview?.content,
+      currentReview?.containsSpoilers,
+    ]
   )
 
   const {
@@ -148,6 +159,9 @@ function ReviewDialog({
   }
 
   const onSubmit = handleSubmit((data) => {
+    const hasText = Boolean(data.title && data.content)
+    const containsSpoilers = hasText ? data.containsSpoilers : false
+
     if (isEditing && currentReview) {
       updateReview(
         {
@@ -156,6 +170,7 @@ function ReviewDialog({
             score: data.score,
             title: data.title ? data.title.trim() : null,
             content: data.content ? data.content.trim() : null,
+            containsSpoilers,
           },
         },
         {
@@ -169,6 +184,7 @@ function ReviewDialog({
           title: data.title ? data.title.trim() : undefined,
           content: data.content ? data.content.trim() : undefined,
           gameId: game.id,
+          containsSpoilers,
         },
         {
           onSuccess: (created) =>
@@ -201,108 +217,135 @@ function ReviewDialog({
         />
       )}
       <Dialog open={open} onOpenChange={setOpen}>
-      {trigger !== null && (
-        <DialogTrigger
-          render={
-            trigger ?? (
-              <Button
-                className="w-fit"
-                variant={isEditing ? "outline" : "default"}
-              >
-                {isEditing ? "Edit review" : "Review it"}
-              </Button>
-            )
-          }
-        />
-      )}
-      <DialogContent
-        className={
-          "max-h-[90dvh] w-[calc(100%-1rem)] max-w-lg! overflow-y-auto border-t-2 border-t-primary p-4 sm:p-6"
-        }
-      >
-        <DialogHeader>
-          <DialogTitle className="text-base sm:text-lg">
-            {isEditing
-              ? `Edit review for ${game.title}`
-              : `Review ${game.title}`}
-          </DialogTitle>
-          <DialogDescription className="text-xs sm:text-sm">
-            {isEditing
-              ? "Update your review and rating for this game"
-              : "Share your opinion with the community and upgrade your status"}
-          </DialogDescription>
-        </DialogHeader>
-        {isEditing && currentReview && (
-          <ReviewModerationNotice review={currentReview} compact />
+        {trigger !== null && (
+          <DialogTrigger
+            render={
+              trigger ?? (
+                <Button
+                  className="w-fit"
+                  variant={isEditing ? "outline" : "default"}
+                >
+                  {isEditing ? "Edit review" : "Review it"}
+                </Button>
+              )
+            }
+          />
         )}
-        <div>
-          <form onSubmit={onSubmit} id="review-form">
-            <div>
-              <Controller
-                control={control}
-                name="score"
-                render={({ field }) => (
-                  <Field data-invalid={!!errors.score}>
-                    <StarRating
-                      value={field.value}
-                      onValueChange={field.onChange}
-                      showValue
-                      size="md"
-                    />
-                    <FieldError>{errors.score?.message}</FieldError>
-                  </Field>
-                )}
-              />
-            </div>
-            <Separator className={"my-4"} />
-            <FieldGroup>
-              <Controller
-                control={control}
-                name="title"
-                render={({ field }) => (
-                  <Field data-invalid={!!errors.title}>
-                    <FieldLabel>Title</FieldLabel>
-                    <Input
-                      value={field.value ?? ""}
-                      onChange={field.onChange}
-                      placeholder="the review title"
-                    />
-                    <FieldError>{errors.title?.message}</FieldError>
-                  </Field>
-                )}
-              />
-              <Controller
-                control={control}
-                name="content"
-                render={({ field }) => (
-                  <Field data-invalid={!!errors.content}>
-                    <FieldLabel>Content</FieldLabel>
-                    <Textarea
-                      value={field.value ?? ""}
-                      onChange={field.onChange}
-                      placeholder="Your amazing opinion"
-                    />
-                    <FieldError>{errors.content?.message}</FieldError>
-                  </Field>
-                )}
-              />
-            </FieldGroup>
-          </form>
-        </div>
-        <DialogFooter>
-          <DialogClose render={<Button variant={"outline"}>Cancel</Button>} />
-          <Button form="review-form" type="submit" disabled={isPending}>
-            {isPending && <Spinner />}
-            {isPending
-              ? isEditing
-                ? "Updating..."
-                : "Creating..."
-              : isEditing
-                ? "Update Review"
-                : "Create Review"}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
+        <DialogContent
+          className={
+            "max-h-[90dvh] w-[calc(100%-1rem)] max-w-lg! overflow-y-auto border-t-2 border-t-primary p-4 sm:p-6"
+          }
+        >
+          <DialogHeader>
+            <DialogTitle className="text-base sm:text-lg">
+              {isEditing
+                ? `Edit review for ${game.title}`
+                : `Review ${game.title}`}
+            </DialogTitle>
+            <DialogDescription className="text-xs sm:text-sm">
+              {isEditing
+                ? "Update your review and rating for this game"
+                : "Share your opinion with the community and upgrade your status"}
+            </DialogDescription>
+          </DialogHeader>
+          {isEditing && currentReview && (
+            <ReviewModerationNotice review={currentReview} compact />
+          )}
+          <div>
+            <form onSubmit={onSubmit} id="review-form">
+              <div>
+                <Controller
+                  control={control}
+                  name="score"
+                  render={({ field }) => (
+                    <Field data-invalid={!!errors.score}>
+                      <StarRating
+                        value={field.value}
+                        onValueChange={field.onChange}
+                        showValue
+                        size="md"
+                      />
+                      <FieldError>{errors.score?.message}</FieldError>
+                    </Field>
+                  )}
+                />
+              </div>
+              <Separator className={"my-4"} />
+              <FieldGroup>
+                <Controller
+                  control={control}
+                  name="title"
+                  render={({ field }) => (
+                    <Field data-invalid={!!errors.title}>
+                      <FieldLabel>Title</FieldLabel>
+                      <Input
+                        value={field.value ?? ""}
+                        onChange={field.onChange}
+                        placeholder="the review title"
+                      />
+                      <FieldError>{errors.title?.message}</FieldError>
+                    </Field>
+                  )}
+                />
+                <Controller
+                  control={control}
+                  name="content"
+                  render={({ field }) => (
+                    <Field data-invalid={!!errors.content}>
+                      <FieldLabel>Content</FieldLabel>
+                      <Textarea
+                        value={field.value ?? ""}
+                        onChange={field.onChange}
+                        placeholder="Your amazing opinion"
+                      />
+                      <FieldError>{errors.content?.message}</FieldError>
+                    </Field>
+                  )}
+                />
+                <Controller
+                  control={control}
+                  name="containsSpoilers"
+                  render={({ field }) => (
+                    <Field
+                      data-invalid={!!errors.containsSpoilers}
+                      orientation={"horizontal"}
+                    >
+                      <Checkbox
+                        id="review-contains-spoilers"
+                        checked={Boolean(field.value)}
+                        onCheckedChange={(checked) =>
+                          field.onChange(Boolean(checked))
+                        }
+                      />
+                      <FieldContent>
+                        <FieldLabel htmlFor="review-contains-spoilers">
+                          Contains spoilers
+                        </FieldLabel>
+                        <FieldDescription>
+                          Mark this if you discuss story beats, endings, or
+                          late-game surprises.
+                        </FieldDescription>
+                      </FieldContent>
+                    </Field>
+                  )}
+                />
+              </FieldGroup>
+            </form>
+          </div>
+          <DialogFooter>
+            <DialogClose render={<Button variant={"outline"}>Cancel</Button>} />
+            <Button form="review-form" type="submit" disabled={isPending}>
+              {isPending && <Spinner />}
+              {isPending
+                ? isEditing
+                  ? "Updating..."
+                  : "Creating..."
+                : isEditing
+                  ? "Update Review"
+                  : "Create Review"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
       </Dialog>
     </>
   )
