@@ -1,4 +1,5 @@
 import { toast } from "@/components/ui/toast"
+import { affinityKeys } from "@/features/affinity/hooks"
 import {
   appealReviewAction,
   createReviewAction,
@@ -74,6 +75,7 @@ export const useCreateReview = () => {
       qc.invalidateQueries({ queryKey: ["reviews"] })
       qc.invalidateQueries({ queryKey: ["gameReviews"] })
       qc.invalidateQueries({ queryKey: ["userReview", review.gameId] })
+      qc.invalidateQueries({ queryKey: affinityKeys.all })
       toast.add({
         description: "Review created successfully",
         type: "success",
@@ -99,6 +101,7 @@ export const useUpdateReview = () => {
       qc.invalidateQueries({ queryKey: ["gameReviews"] })
       qc.invalidateQueries({ queryKey: ["userReviews"] })
       qc.invalidateQueries({ queryKey: ["userReview", review.gameId] })
+      qc.invalidateQueries({ queryKey: affinityKeys.all })
       toast.add({
         description: "Review updated successfully",
         type: "success",
@@ -151,6 +154,7 @@ export const useDeleteReview = () => {
       qc.invalidateQueries({ queryKey: ["gameReviews"] })
       qc.invalidateQueries({ queryKey: ["userReviews"] })
       qc.invalidateQueries({ queryKey: ["userReview"] })
+      qc.invalidateQueries({ queryKey: affinityKeys.all })
       toast.add({
         description: "Review deleted successfully",
         type: "success",

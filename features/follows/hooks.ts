@@ -1,4 +1,5 @@
 import { toast } from "@/components/ui/toast"
+import { affinityKeys } from "@/features/affinity/hooks"
 import {
   followAction,
   getFollowSummaryAction,
@@ -311,6 +312,7 @@ export const useToggleFollow = () => {
       qc.invalidateQueries({ queryKey: ["reviews"] })
       qc.invalidateQueries({ queryKey: ["gameReviews"] })
       qc.invalidateQueries({ queryKey: ["userReviews"] })
+      qc.invalidateQueries({ queryKey: affinityKeys.all })
     },
   })
 }
