@@ -15,6 +15,7 @@ import {
   ReviewPagination,
   UpdateReviewData,
 } from "@/features/reviews/types"
+import { DEFAULT_FEED_TYPE, FeedType } from "@/types/feed"
 import {
   InfiniteData,
   useInfiniteQuery,
@@ -24,11 +25,16 @@ import {
 } from "@tanstack/react-query"
 import { useSession } from "next-auth/react"
 
-export const useReviews = (initialPage?: ReviewPagination) => {
+export const useReviews = (
+  feedType: FeedType = DEFAULT_FEED_TYPE,
+  initialPage?: ReviewPagination,
+  enabled: boolean = true
+) => {
   return useInfiniteQuery({
-    queryKey: ["reviews"],
-    queryFn: ({ pageParam }) => getAllReviewsAction(pageParam, 10),
+    queryKey: ["reviews", feedType],
+    queryFn: ({ pageParam }) => getAllReviewsAction(pageParam, 10, feedType),
     initialPageParam: 1,
+    enabled,
     initialData: initialPage
       ? {
           pages: [initialPage],
@@ -221,13 +227,19 @@ export const useLikeToggle = () => {
         }
       )
 
-      qc.setQueriesData<ReviewPagination>({ queryKey: ["reviews"] }, (old) => {
-        if (!old?.items) return old
-        return {
-          ...old,
-          items: old.items.map(updateReviewLike),
+      qc.setQueriesData<InfiniteData<ReviewPagination>>(
+        { queryKey: ["reviews"] },
+        (old) => {
+          if (!old?.pages) return old
+          return {
+            ...old,
+            pages: old.pages.map((page) => ({
+              ...page,
+              items: page.items.map(updateReviewLike),
+            })),
+          }
         }
-      })
+      )
 
       qc.setQueriesData<Review | null>({ queryKey: ["userReview"] }, (old) => {
         if (!old) return old

@@ -9,15 +9,18 @@ import {
   UpdateReviewData,
 } from "@/features/reviews/types"
 import { apiClient } from "@/lib/api/client"
+import { DEFAULT_FEED_TYPE, FeedType } from "@/types/feed"
 
 export async function getAllReviewsAction(
   page: number = 1,
-  limit: number = 10
+  limit: number = 10,
+  feed: FeedType = DEFAULT_FEED_TYPE
 ): Promise<ReviewPagination> {
   const res = await apiClient<ReviewPagination>("/reviews", {
     params: {
       page,
       limit,
+      feed: feed === "following" ? feed : undefined,
     },
   })
   return res

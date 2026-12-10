@@ -1,6 +1,8 @@
+import { auth } from "@/auth"
 import { getAllReviewsAction } from "@/features/reviews/actions"
 import FeedReviewsSection from "@/features/reviews/components/feed-reviews-section"
 import { ReviewPagination } from "@/features/reviews/types"
+import { parseFeedType } from "@/types/feed"
 import type { Metadata } from "next"
 
 export const metadata: Metadata = {
@@ -26,14 +28,28 @@ export const metadata: Metadata = {
   },
 }
 
-export default async function FeedPage() {
+export default async function FeedPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ feed?: string | string[] }>
+}) {
+  const resolvedSearchParams = await searchParams
+  const initialFeed = parseFeedType(resolvedSearchParams.feed)
+  const session = initialFeed === "following" ? await auth() : null
   let initialReviews: ReviewPagination | undefined = undefined
 
-  try {
-    initialReviews = await getAllReviewsAction(1, 10)
-  } catch {
-    initialReviews = undefined
+  if (initialFeed === "community" || session?.user) {
+    try {
+      initialReviews = await getAllReviewsAction(1, 10, initialFeed)
+    } catch {
+      initialReviews = undefined
+    }
   }
 
-  return <FeedReviewsSection initialReviews={initialReviews} />
+  return (
+    <FeedReviewsSection
+      initialReviews={initialReviews}
+      initialFeed={initialFeed}
+    />
+  )
 }
