@@ -32,7 +32,7 @@ import { Spinner } from "@/components/ui/spinner"
 import CommentSkeleton from "@/features/comments/components/comment-skeleton"
 import LoginModal from "@/components/auth/login-modal"
 import MessageCommentCard from "@/features/comments/components/message-comment-card"
-import ExpandableText from "@/components/expandable-text"
+import ReviewContent from "@/features/reviews/components/review-content"
 
 interface Props {
   review: Review
@@ -166,7 +166,10 @@ function ReviewDetailDialog({ review }: Props) {
 
           <div className="flex flex-col gap-1">
             <h4 className="text-lg font-bold sm:text-xl">{review.title}</h4>
-            <ExpandableText content={review.content} />
+            <ReviewContent
+              content={review.content}
+              containsSpoilers={review.containsSpoilers}
+            />
           </div>
 
           <div className="flex flex-wrap items-center gap-2">

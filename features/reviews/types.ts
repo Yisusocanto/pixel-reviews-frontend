@@ -24,6 +24,7 @@ export interface Review {
   updatedAt: Date
   createdAt: Date
   score: number
+  containsSpoilers: boolean
   likesCount: number
   likedByUser: boolean
   previewLikers?: User[]
@@ -46,10 +47,12 @@ export interface CreateReview {
   title?: string
   content?: string
   gameId: string
+  containsSpoilers: boolean
 }
 
 export interface UpdateReviewData {
   score?: number
   title?: string | null
   content?: string | null
+  containsSpoilers?: boolean
 }

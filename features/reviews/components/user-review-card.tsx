@@ -1,6 +1,5 @@
 "use client"
 
-import ExpandableText from "@/components/expandable-text"
 import ShareDialog from "@/components/share/share-dialog"
 import { Button } from "@/components/ui/button"
 import {
@@ -13,6 +12,7 @@ import StarRating from "@/components/ui/star-rating"
 import LikeButton from "@/features/likes/components/like-button"
 import LikedBy from "@/features/likes/components/liked-by"
 import ReportButton from "@/features/reports/components/report-button"
+import ReviewContent from "@/features/reviews/components/review-content"
 import ReviewDetailDialog from "@/features/reviews/components/review-detail-dialog"
 import ReviewDialog from "@/features/reviews/components/review-dialog"
 import ReviewModerationNotice from "@/features/reviews/components/review-moderation-notice"
@@ -108,7 +108,10 @@ function UserReviewCard({ review, className, ownReview = false }: Props) {
                 {review.title}
               </Link>
             </h3>
-            <ExpandableText content={review.content} />
+            <ReviewContent
+              content={review.content}
+              containsSpoilers={review.containsSpoilers}
+            />
           </div>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2 pt-2">

@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button"
 import StarRating from "@/components/ui/star-rating"
 import LikeButton from "@/features/likes/components/like-button"
 import { getReviewByIdAction } from "@/features/reviews/actions"
+import ReviewContent from "@/features/reviews/components/review-content"
 import ReviewDetailDialog from "@/features/reviews/components/review-detail-dialog"
 import { Review } from "@/features/reviews/types"
 import { getIgdbImageUrl } from "@/lib/igdb-image"
@@ -37,9 +38,11 @@ export async function generateMetadata({
     const pageTitle = review.title?.trim()
       ? `${review.title} — @${username}'s ${gameTitle} Review (${review.score}/5★)`
       : `@${username}'s ${gameTitle} Rating (${review.score}/5★)`
-    const description = review.content?.trim()
-      ? truncateText(review.content, 158)
-      : `See @${username}'s ${review.score}/5 star rating for ${gameTitle} on Pixel Reviews.`
+    const description = review.containsSpoilers
+      ? `Spoiler alert: read @${username}'s ${review.score}/5 star review for ${gameTitle} on Pixel Reviews.`
+      : review.content?.trim()
+        ? truncateText(review.content, 158)
+        : `See @${username}'s ${review.score}/5 star rating for ${gameTitle} on Pixel Reviews.`
     const ogImageUrl =
       getOgSafeImageUrl(
         review.game?.backgroundImage || review.game?.imageUrl,
@@ -103,7 +106,7 @@ export default async function ReviewPermalinkPage({
     "@context": "https://schema.org",
     "@type": "Review",
     name: review.title || `${game?.title ?? "Game"} review by @${username}`,
-    reviewBody: review.content || undefined,
+    reviewBody: review.containsSpoilers ? undefined : review.content || undefined,
     datePublished: dayjs(review.createdAt).isValid()
       ? dayjs(review.createdAt).format("YYYY-MM-DD")
       : undefined,
@@ -236,11 +239,12 @@ export default async function ReviewPermalinkPage({
                   </h1>
                 )}
 
-                {review.content && (
-                  <p className="leading-relaxed whitespace-pre-line text-foreground/90">
-                    {review.content}
-                  </p>
-                )}
+                <ReviewContent
+                  content={review.content}
+                  containsSpoilers={review.containsSpoilers}
+                  expandable={false}
+                  className="text-foreground/90"
+                />
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/70 pt-4">

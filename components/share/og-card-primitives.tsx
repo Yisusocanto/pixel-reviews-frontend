@@ -110,9 +110,11 @@ export function ReviewShareCardTemplate({
   const reviewHeadline = review.title?.trim()
     ? truncateText(review.title, isStory ? 80 : 64)
     : `${review.game?.title || "Game"} Verdict`
-  const reviewBody = review.content?.trim()
-    ? `“${truncateText(review.content, isStory ? 340 : 210)}”`
-    : `Rated ${review.score} out of 5 stars on Pixel Reviews.`
+  const reviewBody = review.containsSpoilers
+    ? `Contains spoilers — read the full ${review.score}/5 verdict on Pixel Reviews.`
+    : review.content?.trim()
+      ? `“${truncateText(review.content, isStory ? 340 : 210)}”`
+      : `Rated ${review.score} out of 5 stars on Pixel Reviews.`
 
   return (
     <div

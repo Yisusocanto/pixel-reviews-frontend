@@ -1,4 +1,3 @@
-import ExpandableText from "@/components/expandable-text"
 import ShareDialog from "@/components/share/share-dialog"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge-2"
@@ -8,6 +7,7 @@ import FollowButton from "@/features/follows/components/follow-button"
 import LikeButton from "@/features/likes/components/like-button"
 import LikedBy from "@/features/likes/components/liked-by"
 import ReportButton from "@/features/reports/components/report-button"
+import ReviewContent from "@/features/reviews/components/review-content"
 import { Review } from "@/features/reviews/types"
 import { getIgdbImageUrl } from "@/lib/igdb-image"
 import { cn } from "cn"
@@ -135,7 +135,10 @@ function ReviewCard({
                 {review.title}
               </Link>
             </h2>
-            <ExpandableText content={review.content} />
+            <ReviewContent
+              content={review.content}
+              containsSpoilers={review.containsSpoilers}
+            />
           </div>
           <div className="mt-1 flex flex-wrap items-center gap-2 border-t border-border/50 pt-3">
             <LikeButton
