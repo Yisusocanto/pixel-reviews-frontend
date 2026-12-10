@@ -4,6 +4,8 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge-2"
 import { Button } from "@/components/ui/button"
 import RatingDistributionCard from "@/components/ui/rating-distribution-card"
+import { getUserAffinityAction } from "@/features/affinity/actions"
+import { UserAffinity } from "@/features/affinity/types"
 import { getFollowSummaryAction } from "@/features/follows/actions"
 import ProfileFollowButton from "@/features/follows/components/profile-follow-button"
 import { FollowSummary } from "@/features/follows/types"
@@ -19,6 +21,7 @@ import FavGamesSection from "@/features/users/components/fav-games-section"
 import FollowsSection from "@/features/users/components/follows-section"
 import ProfilePhotoDialog from "@/features/users/components/profile-photo-dialog"
 import UpdateUserDialog from "@/features/users/components/update-user-dialog"
+import UserProfileTabs from "@/features/users/components/user-profile-tabs"
 import UserReviewSection from "@/features/users/components/users-reviews-section"
 import UsersWishlistSection from "@/features/users/components/users-wishlist-section"
 import { User, UserStats } from "@/features/users/types"
@@ -139,6 +142,14 @@ async function UserPage({ params }: { params: Promise<{ username: string }> }) {
   }
 
   const ownProfile = session?.user.username == username
+  const showAffinityTab = Boolean(session && !ownProfile)
+
+  let initialAffinity: UserAffinity | undefined = undefined
+  if (showAffinityTab) {
+    initialAffinity = await getUserAffinityAction(username).catch(
+      () => undefined
+    )
+  }
 
   return (
     <div className="flex flex-1 flex-col">
@@ -259,28 +270,37 @@ async function UserPage({ params }: { params: Promise<{ username: string }> }) {
       </header>
 
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-10 p-4 sm:p-6 lg:p-10">
-        <FavGamesSection username={username} initialGames={initialFavGames} />
-        <div className="flex flex-col justify-between gap-8 lg:flex-row lg:gap-10">
-          <div className="order-2 flex min-w-0 flex-2 flex-col gap-8 sm:gap-10 lg:order-1">
-            <RatingDistributionCard
-              avgRating={userStats?.avgRating}
-              totalReviews={userStats?.totalReviews}
-              distribution={userStats?.ratingDistribution}
-            />
-
-            <div>
-              <UserReviewSection
-                username={username}
-                ownReview={ownProfile}
-                initialReviews={initialReviews}
+        <UserProfileTabs
+          username={user.username}
+          showAffinityTab={showAffinityTab}
+          initialAffinity={initialAffinity}
+        >
+          <FavGamesSection
+            username={username}
+            initialGames={initialFavGames}
+          />
+          <div className="flex flex-col justify-between gap-8 lg:flex-row lg:gap-10">
+            <div className="order-2 flex min-w-0 flex-2 flex-col gap-8 sm:gap-10 lg:order-1">
+              <RatingDistributionCard
+                avgRating={userStats?.avgRating}
+                totalReviews={userStats?.totalReviews}
+                distribution={userStats?.ratingDistribution}
               />
+
+              <div>
+                <UserReviewSection
+                  username={username}
+                  ownReview={ownProfile}
+                  initialReviews={initialReviews}
+                />
+              </div>
+            </div>
+
+            <div className="order-1 min-w-0 flex-1 lg:order-2">
+              <UsersWishlistSection username={username} />
             </div>
           </div>
-
-          <div className="order-1 min-w-0 flex-1 lg:order-2">
-            <UsersWishlistSection username={username} />
-          </div>
-        </div>
+        </UserProfileTabs>
       </div>
     </div>
   )

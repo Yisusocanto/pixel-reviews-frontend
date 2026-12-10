@@ -3,6 +3,9 @@ import LoginModal from "@/components/auth/login-modal"
 import ExpandableText from "@/components/expandable-text"
 import { Button } from "@/components/ui/button"
 import { CarouselItem } from "@/components/ui/framer-thumbnail-carousel"
+import { getGameCircleAction } from "@/features/affinity/actions"
+import GameCircleSection from "@/features/affinity/components/game-circle-section"
+import { GameCircle } from "@/features/affinity/types"
 import {
   getGameAction,
   getGameReviewsAction,
@@ -340,12 +343,14 @@ async function GameDetailPage({
   }
 
   let wishlistStatus: InUserWishlist = { inWishlist: false }
+  let gameCircle: GameCircle | undefined = undefined
 
   if (session) {
     try {
-      ;[review, wishlistStatus] = await Promise.all([
+      ;[review, wishlistStatus, gameCircle] = await Promise.all([
         getUserGameReviewAction(game.id).then((r) => r ?? undefined),
         getUserGameWishlistAction(game.id),
+        getGameCircleAction(game.slug).catch(() => undefined),
       ])
     } catch (error) {
       console.error("Failed to load user review or wishlist status", error)
@@ -586,6 +591,13 @@ async function GameDetailPage({
           )}
 
           <GameRatingSection gameStats={gameStats} />
+
+          {session && (
+            <GameCircleSection
+              gameSlug={game.slug}
+              initialData={gameCircle}
+            />
+          )}
         </div>
 
         <aside className="flex flex-col gap-10 lg:col-start-3 lg:row-span-2 lg:row-start-1">

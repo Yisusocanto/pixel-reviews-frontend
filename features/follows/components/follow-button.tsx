@@ -12,6 +12,7 @@ interface FollowButtonProps {
   targetUsername: string
   isFollowing: boolean
   size?: "xs" | "sm" | "default"
+  followLabel?: string
   className?: string
 }
 
@@ -19,6 +20,7 @@ export function FollowButton({
   targetUsername,
   isFollowing,
   size = "sm",
+  followLabel = "Follow",
   className,
 }: FollowButtonProps) {
   const { data: session } = useSession()
@@ -78,7 +80,7 @@ export function FollowButton({
         ) : (
           <span className="inline-flex items-center gap-1.5">
             <UserPlus className={iconClass} />
-            <span>Follow</span>
+            <span>{followLabel}</span>
           </span>
         )}
       </Button>

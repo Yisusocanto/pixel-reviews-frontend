@@ -1,4 +1,5 @@
 import { toast } from "@/components/ui/toast"
+import { affinityKeys } from "@/features/affinity/hooks"
 import { Game } from "@/features/games/types"
 import { ReviewPagination } from "@/features/reviews/types"
 import {
@@ -90,6 +91,7 @@ export const useUpdateUserFavGames = (username: string) => {
     mutationFn: (slugs: Game["slug"][]) => updateUserFavGamesAction(slugs),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["userFavGames", username] })
+      qc.invalidateQueries({ queryKey: affinityKeys.all })
       toast.add({
         description: "Favorites list updated successfully",
         type: "success",
