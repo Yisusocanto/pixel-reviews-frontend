@@ -1,6 +1,7 @@
 import { ReviewShareCardTemplate } from "@/components/share/og-card-primitives"
 import { getReviewByIdAction } from "@/features/reviews/actions"
 import { Review } from "@/features/reviews/types"
+import { fetchOgAvatarDataUrl } from "@/lib/og-avatar"
 import {
   getShareCardDimensions,
   ShareCardFormat,
@@ -24,8 +25,17 @@ export async function GET(
     return NextResponse.json({ detail: "Review not found" }, { status: 404 })
   }
 
+  const avatarSrc = await fetchOgAvatarDataUrl(
+    review.user?.profilePhotoUrl,
+    112
+  )
+
   return new ImageResponse(
-    <ReviewShareCardTemplate review={review} format={format} />,
+    <ReviewShareCardTemplate
+      review={review}
+      format={format}
+      avatarSrc={avatarSrc}
+    />,
     {
       ...dimensions,
       headers: {

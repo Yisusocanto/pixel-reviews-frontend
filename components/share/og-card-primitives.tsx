@@ -86,12 +86,76 @@ function StarRow({ score, size = 32 }: { score: number; size?: number }) {
   )
 }
 
+function AvatarCircle({
+  username,
+  avatarSrc,
+  size,
+  fontSize,
+}: {
+  username: string
+  avatarSrc?: string | null
+  size: number
+  fontSize: number
+}) {
+  if (avatarSrc) {
+    return (
+      <div
+        style={{
+          display: "flex",
+          width: `${size}px`,
+          height: `${size}px`,
+          borderRadius: "999px",
+          overflow: "hidden",
+          border: "2px solid rgba(255, 77, 0, 0.5)",
+          flexShrink: 0,
+        }}
+      >
+        <img
+          src={avatarSrc}
+          alt=""
+          width={size}
+          height={size}
+          style={{
+            width: `${size}px`,
+            height: `${size}px`,
+            objectFit: "cover",
+            borderRadius: "999px",
+          }}
+        />
+      </div>
+    )
+  }
+
+  return (
+    <div
+      style={{
+        width: `${size}px`,
+        height: `${size}px`,
+        borderRadius: "999px",
+        backgroundColor: "#FF4D00",
+        color: "#0B0C0F",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        fontSize: `${fontSize}px`,
+        fontWeight: 900,
+        textTransform: "uppercase",
+        flexShrink: 0,
+      }}
+    >
+      {username.slice(0, 2)}
+    </div>
+  )
+}
+
 export function ReviewShareCardTemplate({
   review,
   format,
+  avatarSrc,
 }: {
   review: Review
   format: ShareCardFormat
+  avatarSrc?: string | null
 }) {
   const isStory = format === "story"
   const height = isStory ? 1920 : 1350
@@ -324,23 +388,12 @@ export function ReviewShareCardTemplate({
             }}
           >
             <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
-              <div
-                style={{
-                  width: "56px",
-                  height: "56px",
-                  borderRadius: "999px",
-                  backgroundColor: "#FF4D00",
-                  color: "#0B0C0F",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  fontSize: "24px",
-                  fontWeight: 900,
-                  textTransform: "uppercase",
-                }}
-              >
-                {username.slice(0, 2)}
-              </div>
+              <AvatarCircle
+                username={username}
+                avatarSrc={avatarSrc}
+                size={56}
+                fontSize={24}
+              />
               <div style={{ display: "flex", flexDirection: "column" }}>
                 <span
                   style={{
@@ -398,11 +451,13 @@ export function ProfileShareCardTemplate({
   userStats,
   favGames,
   format,
+  avatarSrc,
 }: {
   user: User
   userStats?: UserStats
   favGames: Game[]
   format: ShareCardFormat
+  avatarSrc?: string | null
 }) {
   const isStory = format === "story"
   const height = isStory ? 1920 : 1350
@@ -500,23 +555,12 @@ export function ProfileShareCardTemplate({
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: "24px" }}>
-            <div
-              style={{
-                width: isStory ? "104px" : "88px",
-                height: isStory ? "104px" : "88px",
-                borderRadius: "999px",
-                backgroundColor: "#FF4D00",
-                color: "#0B0C0F",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontSize: isStory ? "42px" : "36px",
-                fontWeight: 900,
-                textTransform: "uppercase",
-              }}
-            >
-              {user.username.slice(0, 2)}
-            </div>
+            <AvatarCircle
+              username={user.username}
+              avatarSrc={avatarSrc}
+              size={isStory ? 104 : 88}
+              fontSize={isStory ? 42 : 36}
+            />
             <div
               style={{ display: "flex", flexDirection: "column", gap: "6px" }}
             >
