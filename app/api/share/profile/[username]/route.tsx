@@ -6,6 +6,7 @@ import {
   getUserStatsAction,
 } from "@/features/users/actions"
 import { User, UserStats } from "@/features/users/types"
+import { fetchOgAvatarDataUrl } from "@/lib/og-avatar"
 import {
   getShareCardDimensions,
   ShareCardFormat,
@@ -43,12 +44,18 @@ export async function GET(
     return NextResponse.json({ detail: "Player not found" }, { status: 404 })
   }
 
+  const avatarSrc = await fetchOgAvatarDataUrl(
+    user.profilePhotoUrl,
+    format === "story" ? 208 : 176
+  )
+
   return new ImageResponse(
     <ProfileShareCardTemplate
       user={user}
       userStats={userStats}
       favGames={favGames}
       format={format}
+      avatarSrc={avatarSrc}
     />,
     {
       ...dimensions,
