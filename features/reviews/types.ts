@@ -1,4 +1,5 @@
 import { Game } from "@/features/games/types"
+import { Platform } from "@/features/platforms/types"
 import { User } from "@/features/users/types"
 
 export type ModerationStatus =
@@ -15,6 +16,8 @@ export interface ReviewAuthor extends User {
   following?: boolean
 }
 
+export type CompletionStatus = "completed" | "playing" | "dropped" | "platinum"
+
 export interface Review {
   id: string
   gameId: string
@@ -30,9 +33,14 @@ export interface Review {
   previewLikers?: User[]
   commentsCount: number
   moderation?: ModerationInfo | null
+  isReplay?: boolean
+  hoursPlayed?: number | null
+  completionStatus?: CompletionStatus | null
+  platformId?: string | null
 
   game?: Game
   user?: ReviewAuthor
+  platform?: Platform | null
 }
 
 export interface ReviewPagination {
@@ -48,6 +56,10 @@ export interface CreateReview {
   content?: string
   gameId: string
   containsSpoilers: boolean
+  isReplay?: boolean
+  hoursPlayed?: number | null
+  completionStatus?: CompletionStatus | null
+  platformId?: string | null
 }
 
 export interface UpdateReviewData {
@@ -55,4 +67,8 @@ export interface UpdateReviewData {
   title?: string | null
   content?: string | null
   containsSpoilers?: boolean
+  isReplay?: boolean
+  hoursPlayed?: number | null
+  completionStatus?: CompletionStatus | null
+  platformId?: string | null
 }

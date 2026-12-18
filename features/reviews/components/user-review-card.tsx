@@ -16,6 +16,7 @@ import ReviewContent from "@/features/reviews/components/review-content"
 import ReviewDetailDialog from "@/features/reviews/components/review-detail-dialog"
 import ReviewDialog from "@/features/reviews/components/review-dialog"
 import ReviewModerationNotice from "@/features/reviews/components/review-moderation-notice"
+import ReviewPlayDetails from "@/features/reviews/components/review-play-details"
 import { useDeleteReview } from "@/features/reviews/hooks"
 import { Review } from "@/features/reviews/types"
 import { getIgdbImageUrl } from "@/lib/igdb-image"
@@ -99,6 +100,7 @@ function UserReviewCard({ review, className, ownReview = false }: Props) {
             </div>
             <StarRating value={review.score} readOnly showValue size="sm" />
           </div>
+          <ReviewPlayDetails review={review} size="sm" />
           <div className="mt-2 flex flex-col gap-1">
             <h3 className="text-xl font-bold wrap-break-word text-primary sm:text-2xl">
               <Link

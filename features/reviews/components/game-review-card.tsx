@@ -19,6 +19,7 @@ import ReviewContent from "@/features/reviews/components/review-content"
 import ReviewDetailDialog from "@/features/reviews/components/review-detail-dialog"
 import ReviewDialog from "@/features/reviews/components/review-dialog"
 import ReviewModerationNotice from "@/features/reviews/components/review-moderation-notice"
+import ReviewPlayDetails from "@/features/reviews/components/review-play-details"
 import { useDeleteReview } from "@/features/reviews/hooks"
 import { Review } from "@/features/reviews/types"
 import { cn } from "cn"
@@ -114,6 +115,7 @@ function GameReviewCard({ review, ownReview = false }: Props) {
       </div>
       <div className="flex flex-col gap-2">
         <StarRating value={review.score} showValue readOnly size="sm" />
+        <ReviewPlayDetails review={review} size="sm" />
         <div className="space-y-1">
           {review.title && (
             <h3 className="text-xl font-bold wrap-break-word sm:text-2xl md:text-3xl">

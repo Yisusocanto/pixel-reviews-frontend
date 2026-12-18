@@ -33,6 +33,7 @@ import CommentSkeleton from "@/features/comments/components/comment-skeleton"
 import LoginModal from "@/components/auth/login-modal"
 import MessageCommentCard from "@/features/comments/components/message-comment-card"
 import ReviewContent from "@/features/reviews/components/review-content"
+import ReviewPlayDetails from "@/features/reviews/components/review-play-details"
 
 interface Props {
   review: Review
@@ -164,7 +165,8 @@ function ReviewDetailDialog({ review }: Props) {
             )}
           </div>
 
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-2">
+            <ReviewPlayDetails review={review} size="sm" />
             <h4 className="text-lg font-bold sm:text-xl">{review.title}</h4>
             <ReviewContent
               content={review.content}
