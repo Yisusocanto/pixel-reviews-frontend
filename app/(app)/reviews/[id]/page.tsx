@@ -7,6 +7,7 @@ import LikeButton from "@/features/likes/components/like-button"
 import { getReviewByIdAction } from "@/features/reviews/actions"
 import ReviewContent from "@/features/reviews/components/review-content"
 import ReviewDetailDialog from "@/features/reviews/components/review-detail-dialog"
+import ReviewPlayDetails from "@/features/reviews/components/review-play-details"
 import { Review } from "@/features/reviews/types"
 import { getIgdbImageUrl } from "@/lib/igdb-image"
 import { getOgSafeImageUrl, truncateText } from "@/lib/og-image-utils"
@@ -237,6 +238,7 @@ export default async function ReviewPermalinkPage({
                 )}
 
                 <StarRating value={review.score} showValue readOnly size="md" />
+                <ReviewPlayDetails review={review} size="md" />
 
                 {review.title && (
                   <h1 className="pt-1 text-xl font-bold text-foreground sm:text-2xl">

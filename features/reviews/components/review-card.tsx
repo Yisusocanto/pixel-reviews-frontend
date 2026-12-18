@@ -8,6 +8,7 @@ import LikeButton from "@/features/likes/components/like-button"
 import LikedBy from "@/features/likes/components/liked-by"
 import ReportButton from "@/features/reports/components/report-button"
 import ReviewContent from "@/features/reviews/components/review-content"
+import ReviewPlayDetails from "@/features/reviews/components/review-play-details"
 import { Review } from "@/features/reviews/types"
 import { getIgdbImageUrl } from "@/lib/igdb-image"
 import { cn } from "cn"
@@ -126,6 +127,7 @@ function ReviewCard({
             )}
           </div>
           <StarRating value={review.score} showValue readOnly size="md" />
+          <ReviewPlayDetails review={review} size="sm" />
           <div className="space-y-1.5 pt-0.5">
             <h2 className="text-lg font-bold wrap-break-word text-foreground sm:text-xl">
               <Link
