@@ -85,8 +85,8 @@ const schema = z
   .object({
     score: z
       .number()
-      .min(1, "The minimun score is 1")
-      .max(5, "The maximun score is 5"),
+      .min(1, "The minimum score is 1")
+      .max(5, "The maximum score is 5"),
     title: optionalString(),
     content: optionalString(),
     containsSpoilers: z.boolean(),
