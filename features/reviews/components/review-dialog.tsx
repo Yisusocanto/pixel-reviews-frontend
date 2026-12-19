@@ -413,6 +413,14 @@ function ReviewDialog({
                         onChange={field.onChange}
                         placeholder="Your amazing opinion"
                       />
+                      <Textarea
+                          value={field.value ?? ""}
+                          onChange={field.onChange}
+                          placeholder="Your amazing opinion"
+                        />
+                        <FieldDescription>
+                          {(field.value ?? "").length} characters
+                        </FieldDescription>
                       <FieldError>{errors.content?.message}</FieldError>
                     </Field>
                   )}
