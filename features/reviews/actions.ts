@@ -10,6 +10,17 @@ import {
 } from "@/features/reviews/types"
 import { apiClient } from "@/lib/api/client"
 import { DEFAULT_FEED_TYPE, FeedType } from "@/types/feed"
+import { revalidatePath, updateTag } from "next/cache"
+
+function invalidateGameStats(gameSlug?: string | null) {
+  if (gameSlug) {
+    updateTag(`game-stats:${gameSlug}`)
+    revalidatePath(`/games/${gameSlug}`)
+  } else {
+    updateTag("game-stats")
+    revalidatePath("/games/[slug]", "page")
+  }
+}
 
 export async function getAllReviewsAction(
   page: number = 1,
@@ -33,6 +44,7 @@ export async function getReviewByIdAction(reviewId: string): Promise<Review> {
 
 export async function createReviewAction(data: CreateReview): Promise<Review> {
   const res = await apiClient.post<Review>("/reviews", data)
+  invalidateGameStats(res.game?.slug)
   return res
 }
 
@@ -41,6 +53,7 @@ export async function updateReviewAction(
   data: UpdateReviewData
 ): Promise<Review> {
   const res = await apiClient.patch<Review>(`/reviews/${id}`, data)
+  invalidateGameStats(res.game?.slug)
   return res
 }
 
@@ -57,6 +70,7 @@ export async function getUserGameReviewAction(
 
 export async function deleteReviewAction(reviewId: string): Promise<Review> {
   const res = await apiClient.delete<Review>(`/reviews/${reviewId}`)
+  invalidateGameStats(res.game?.slug)
   return res
 }
 

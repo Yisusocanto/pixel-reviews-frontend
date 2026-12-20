@@ -13,6 +13,7 @@ import {
 } from "@/features/games/actions"
 import GameCommunitySection from "@/features/games/components/game-community-section"
 import GameMetacriticCard from "@/features/games/components/game-metacritic-card"
+import GamePlayStatsSection from "@/features/games/components/game-play-stats-section"
 import GameRatingSection from "@/features/games/components/game-rating-section"
 import GameScreenshotsSection from "@/features/games/components/game-screenshots-section"
 import GameStoresSection from "@/features/games/components/game-stores-section"
@@ -591,6 +592,8 @@ async function GameDetailPage({
           )}
 
           <GameRatingSection gameStats={gameStats} />
+
+          <GamePlayStatsSection playDetails={gameStats.playDetails} />
 
           {session && (
             <GameCircleSection

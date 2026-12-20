@@ -51,7 +51,7 @@ export async function getGameReviewsAction(
 export async function getGameStatsAction(gameSlug: string) {
   const res = await apiClient.get<GameStats>(`/games/${gameSlug}/stats`, {
     skipAuth: true,
-    next: { revalidate: 300 },
+    next: { revalidate: 300, tags: [`game-stats:${gameSlug}`, "game-stats"] },
   })
   return res
 }
