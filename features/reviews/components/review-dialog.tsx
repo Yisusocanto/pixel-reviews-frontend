@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useId, useMemo, useState } from "react"
 import { useRouter } from "next/navigation"
 import ShareDialog from "@/components/share/share-dialog"
 import { Button } from "@/components/ui/button"
@@ -85,8 +85,8 @@ const schema = z
   .object({
     score: z
       .number()
-      .min(1, "The minimun score is 1")
-      .max(5, "The maximun score is 5"),
+      .min(1, "The minimum score is 1")
+      .max(5, "The maximum score is 5"),
     title: optionalString(),
     content: optionalString(),
     containsSpoilers: z.boolean(),
@@ -132,6 +132,7 @@ function ReviewDialog({
   onOpenChange: externalOnOpenChange,
   trigger,
 }: Props) {
+  const reviewContentId = useId()
   const [internalOpen, setInternalOpen] = useState(false)
   const [detailsOpenOverride, setDetailsOpenOverride] = useState<
     boolean | null
@@ -407,13 +408,18 @@ function ReviewDialog({
                   name="content"
                   render={({ field }) => (
                     <Field data-invalid={!!errors.content}>
-                      <FieldLabel>Content</FieldLabel>
-                      <Textarea
-                        value={field.value ?? ""}
-                        onChange={field.onChange}
-                        placeholder="Your amazing opinion"
-                      />
-                      <FieldError>{errors.content?.message}</FieldError>
+                      <FieldLabel htmlFor={reviewContentId}>Content</FieldLabel>
+<Textarea
+  id={reviewContentId}
+  aria-describedby={`${reviewContentId}-count`}
+  value={field.value ?? ""}
+  onChange={field.onChange}
+  placeholder="Your amazing opinion"
+/>
+<FieldDescription id={`${reviewContentId}-count`}>
+  {(field.value ?? "").length} characters
+</FieldDescription>
+<FieldError>{errors.content?.message}</FieldError>
                     </Field>
                   )}
                 />
