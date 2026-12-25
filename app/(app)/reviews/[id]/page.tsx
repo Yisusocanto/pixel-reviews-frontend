@@ -10,7 +10,11 @@ import ReviewDetailDialog from "@/features/reviews/components/review-detail-dial
 import ReviewPlayDetails from "@/features/reviews/components/review-play-details"
 import { Review } from "@/features/reviews/types"
 import { getIgdbImageUrl } from "@/lib/igdb-image"
-import { getOgSafeImageUrl, truncateText } from "@/lib/og-image-utils"
+import {
+  buildReviewShareVersion,
+  getOgSafeImageUrl,
+  truncateText,
+} from "@/lib/og-image-utils"
 import dayjs from "dayjs"
 import { ArrowRight, Share2 } from "lucide-react"
 import type { Metadata } from "next"
@@ -192,6 +196,7 @@ export default async function ReviewPermalinkPage({
                 score: review.score,
                 username,
                 reviewTitle: review.title,
+                version: buildReviewShareVersion(review),
               }}
               trigger={
                 <Button variant="secondary" size="sm" className="gap-2">

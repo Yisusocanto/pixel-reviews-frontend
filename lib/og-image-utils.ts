@@ -56,3 +56,88 @@ export function buildWhatsAppShareUrl(text: string, url: string): string {
   endpoint.searchParams.set("text", `${text} ${url}`)
   return endpoint.toString()
 }
+
+function hashVersionInput(input: string): string {
+  let hash = 0x811c9dc5
+  for (let i = 0; i < input.length; i += 1) {
+    hash ^= input.charCodeAt(i)
+    hash = Math.imul(hash, 0x01000193)
+  }
+  return (hash >>> 0).toString(36)
+}
+
+function normalizeTimestamp(value: Date | string | null | undefined): string {
+  if (!value) return ""
+  if (value instanceof Date) {
+    return Number.isNaN(value.getTime()) ? "" : String(value.getTime())
+  }
+  const parsed = Date.parse(value)
+  return Number.isFinite(parsed) ? String(parsed) : String(value)
+}
+
+export function buildReviewShareVersion(review: {
+  updatedAt?: Date | string | null
+  score?: number | null
+  title?: string | null
+  content?: string | null
+  containsSpoilers?: boolean | null
+  user?: {
+    username?: string | null
+    profilePhotoUrl?: string | null
+  } | null
+}): string {
+  return hashVersionInput(
+    [
+      normalizeTimestamp(review.updatedAt),
+      review.score ?? "",
+      review.title ?? "",
+      review.content ?? "",
+      review.containsSpoilers ? "1" : "0",
+      review.user?.username ?? "",
+      review.user?.profilePhotoUrl ?? "",
+    ].join("|")
+  )
+}
+
+export function buildProfileShareVersion(params: {
+  user: {
+    username: string
+    bio?: string | null
+    profilePhotoUrl?: string | null
+    updatedAt?: Date | string | null
+  }
+  userStats?: {
+    totalReviews?: number | null
+    totalRatings?: number | null
+    avgRating?: number | null
+  } | null
+  favGames?: Array<{ id: string }> | null
+}): string {
+  const topFourIds = (params.favGames ?? [])
+    .slice(0, 4)
+    .map((game) => game.id)
+    .join(",")
+
+  return hashVersionInput(
+    [
+      params.user.username,
+      params.user.bio ?? "",
+      params.user.profilePhotoUrl ?? "",
+      normalizeTimestamp(params.user.updatedAt),
+      params.userStats?.totalReviews ?? "",
+      params.userStats?.totalRatings ?? "",
+      params.userStats?.avgRating ?? "",
+      topFourIds,
+    ].join("|")
+  )
+}
+
+export function buildShareImageEndpoint(
+  kind: "review" | "profile",
+  idOrUsername: string,
+  format: ShareCardFormat,
+  version?: string | null
+): string {
+  const base = `/api/share/${kind}/${encodeURIComponent(idOrUsername)}?format=${format}`
+  return version ? `${base}&v=${encodeURIComponent(version)}` : base
+}

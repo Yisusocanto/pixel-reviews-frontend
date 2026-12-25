@@ -49,6 +49,8 @@ export async function GET(
     format === "story" ? 208 : 176
   )
 
+  const hasVersion = Boolean(request.nextUrl.searchParams.get("v"))
+
   return new ImageResponse(
     <ProfileShareCardTemplate
       user={user}
@@ -60,7 +62,9 @@ export async function GET(
     {
       ...dimensions,
       headers: {
-        "Cache-Control": "public, max-age=300, s-maxage=1800",
+        "Cache-Control": hasVersion
+          ? "public, max-age=3600, s-maxage=86400"
+          : "public, max-age=60, s-maxage=300",
       },
     }
   )

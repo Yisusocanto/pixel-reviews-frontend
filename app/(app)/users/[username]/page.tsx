@@ -25,6 +25,7 @@ import UserProfileTabs from "@/features/users/components/user-profile-tabs"
 import UserReviewSection from "@/features/users/components/users-reviews-section"
 import UsersWishlistSection from "@/features/users/components/users-wishlist-section"
 import { User, UserStats } from "@/features/users/types"
+import { buildProfileShareVersion } from "@/lib/og-image-utils"
 import dayjs from "dayjs"
 import { Share2 } from "lucide-react"
 import type { Metadata } from "next"
@@ -217,6 +218,11 @@ async function UserPage({ params }: { params: Promise<{ username: string }> }) {
                 target={{
                   kind: "profile",
                   username: user.username,
+                  version: buildProfileShareVersion({
+                    user,
+                    userStats,
+                    favGames: initialFavGames,
+                  }),
                 }}
                 trigger={
                   <Button variant="secondary" size="sm" className="gap-2">

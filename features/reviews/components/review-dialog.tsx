@@ -51,6 +51,7 @@ import {
   parseHoursPlayedInput,
 } from "@/features/reviews/play-details"
 import { CompletionStatus, Review } from "@/features/reviews/types"
+import { buildReviewShareVersion } from "@/lib/og-image-utils"
 import { cn } from "@/lib/utils"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useQuery } from "@tanstack/react-query"
@@ -320,6 +321,7 @@ function ReviewDialog({
             score: celebrationReview.score,
             username: celebrationReview.user?.username,
             reviewTitle: celebrationReview.title,
+            version: buildReviewShareVersion(celebrationReview),
           }}
           trigger={null}
           open={Boolean(celebrationReview)}

@@ -13,6 +13,7 @@ import { Spinner } from "@/components/ui/spinner"
 import { toast } from "@/components/ui/toast"
 import {
   buildRedditShareUrl,
+  buildShareImageEndpoint,
   buildWhatsAppShareUrl,
   buildXShareUrl,
   ShareCardFormat,
@@ -38,10 +39,12 @@ export type ShareTarget =
       score: number
       username?: string
       reviewTitle?: string
+      version?: string
     }
   | {
       kind: "profile"
       username: string
+      version?: string
     }
 
 interface ShareDialogProps {
@@ -63,7 +66,7 @@ export function ShareDialog({
   const [format, setFormat] = useState<ShareCardFormat>("story")
   const [copied, setCopied] = useState(false)
   const [downloading, setDownloading] = useState(false)
-  const [imageLoaded, setImageLoaded] = useState(false)
+  const [loadedEndpoint, setLoadedEndpoint] = useState<string | null>(null)
 
   const isControlled = externalOpen !== undefined
   const open = isControlled ? externalOpen : internalOpen
@@ -87,10 +90,14 @@ export function ShareDialog({
 
   const permalinkUrl = `${origin}${permalinkPath}`
 
-  const imageEndpoint =
-    target.kind === "review"
-      ? `/api/share/review/${target.reviewId}?format=${format}`
-      : `/api/share/profile/${target.username}?format=${format}`
+  const imageEndpoint = buildShareImageEndpoint(
+    target.kind,
+    target.kind === "review" ? target.reviewId : target.username,
+    format,
+    target.version
+  )
+
+  const imageLoaded = loadedEndpoint === imageEndpoint
 
   const shareText =
     target.kind === "review"
@@ -106,7 +113,6 @@ export function ShareDialog({
 
   const handleFormatSwitch = (nextFormat: ShareCardFormat) => {
     if (nextFormat === format) return
-    setImageLoaded(false)
     setFormat(nextFormat)
   }
 
@@ -280,7 +286,7 @@ export function ShareDialog({
                 alt="Share card preview"
                 fill
                 unoptimized
-                onLoad={() => setImageLoaded(true)}
+                onLoad={() => setLoadedEndpoint(imageEndpoint)}
                 className={cn(
                   "object-contain transition-opacity duration-200",
                   imageLoaded ? "opacity-100" : "opacity-0"
