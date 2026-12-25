@@ -11,6 +11,7 @@ import ReviewContent from "@/features/reviews/components/review-content"
 import ReviewPlayDetails from "@/features/reviews/components/review-play-details"
 import { Review } from "@/features/reviews/types"
 import { getIgdbImageUrl } from "@/lib/igdb-image"
+import { buildReviewShareVersion } from "@/lib/og-image-utils"
 import { cn } from "cn"
 import dayjs from "dayjs"
 import { MessageSquare } from "lucide-react"
@@ -168,6 +169,7 @@ function ReviewCard({
                 score: review.score,
                 username: review.user?.username,
                 reviewTitle: review.title,
+                version: buildReviewShareVersion(review),
               }}
             />
             <ReportButton

@@ -22,6 +22,7 @@ import ReviewModerationNotice from "@/features/reviews/components/review-moderat
 import ReviewPlayDetails from "@/features/reviews/components/review-play-details"
 import { useDeleteReview } from "@/features/reviews/hooks"
 import { Review } from "@/features/reviews/types"
+import { buildReviewShareVersion } from "@/lib/og-image-utils"
 import { cn } from "cn"
 import dayjs from "dayjs"
 import { Ellipsis, Trash } from "lucide-react"
@@ -149,6 +150,7 @@ function GameReviewCard({ review, ownReview = false }: Props) {
               score: review.score,
               username: review.user?.username,
               reviewTitle: review.title,
+              version: buildReviewShareVersion(review),
             }}
           />
           {!ownReview && (

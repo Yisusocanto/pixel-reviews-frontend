@@ -30,6 +30,8 @@ export async function GET(
     112
   )
 
+  const hasVersion = Boolean(request.nextUrl.searchParams.get("v"))
+
   return new ImageResponse(
     <ReviewShareCardTemplate
       review={review}
@@ -39,7 +41,9 @@ export async function GET(
     {
       ...dimensions,
       headers: {
-        "Cache-Control": "public, max-age=300, s-maxage=3600",
+        "Cache-Control": hasVersion
+          ? "public, max-age=3600, s-maxage=86400"
+          : "public, max-age=60, s-maxage=300",
       },
     }
   )
